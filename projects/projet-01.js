@@ -3,7 +3,11 @@ ajouterProjet({
   date: "2025-07",
   contexte: "Projet académique",
   image: "images/Accouplement/photo_assemblee.jpg",
-  tags: ["CAO", "Simulation magnétique","Étude bibliographique", "Acquisition de données", "C/C++ (Arduino)", "Python", "Impression 3D", "Découpe laser"],
+  tags: ["Impression 3D", "Découpe laser", "Fusion 360", "QuickField", "C/C++ (Arduino)", "Python"],
+  enseignements: {
+    hard: ["Simulation magnétique", "Modélisation théorique", "Conception 3D", "Prototypage rapide", "Acquisition de données"],
+    soft: ["Rigueur expérimentale", "Esprit critique", "Autonomie"]
+  },
   description: [
     "Un accouplement magnétique transmet un couple d'un arbre à un autre sans aucun contact mécanique : des aimants, positionnés sur chaque arbre, interagissent pour transmettre l'effort. Ce projet couvrait toute la démarche, du dimensionnement d'un tel système jusqu'à sa validation expérimentale.",
     { image: "images/Accouplement/photo_desassemblee.jpg", legende: "Accouplement magnétique partiellement démonté.", taille: 70 },

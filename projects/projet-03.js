@@ -3,7 +3,11 @@ ajouterProjet({
   date: "2026-03",
   contexte: "Projet personnel",
   image: "images/Puissance_4/partie.gif",
-  tags: ["Python", "Jeu", "IA", "Interface graphique"],
+  tags: ["Python", "Jeu", "Minimax", "Élagage alpha-bêta", "Heuristique"],
+  enseignements: {
+    hard: ["Algorithmique", "Intelligence artificielle", "Interface graphique"],
+    soft: ["Curiosité", "Autonomie", "Esprit d'analyse"]
+  },
   description: [
     "Je voulais comprendre comment une IA de jeu choisit son prochain coup. Plutôt que de m'en tenir à la théorie, j'en ai construit une : un Puissance 4 complet, jouable à la souris, face à un adversaire rapide et difficile à battre.",
     "L'IA repose sur un algorithme minimax. À chaque tour, elle simule ses coups possibles, les réponses de l'adversaire, puis ses propres réponses, jusqu'à une profondeur limitée, et retient le meilleur coup.",

@@ -19,7 +19,7 @@
     --sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono:  ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
-    --gouttiere: 3rem;   /* distance entre l'axe et les cartes */
+    --gouttiere: 3rem;   /* espace entre l'axe et les cartes */
     --respiration: 2.25rem;
     --grille-fine:  rgba(43, 110, 85, .07);
     --grille-nette: rgba(43, 110, 85, .13);
@@ -54,7 +54,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ───────── En-tête ───────── */
+  /* En-tête */
   .entete {
     padding: clamp(4rem, 14vh, 9rem) 1.5rem 0;
     text-align: center;
@@ -74,7 +74,7 @@
     font-size: 1.0625rem;
   }
 
-  /* ───────── Frise ───────── */
+  /* Frise */
   .frise {
     position: relative;
     max-width: 1040px;
@@ -82,7 +82,8 @@
     padding: 0 1.5rem clamp(5rem, 14vh, 9rem);
     list-style: none;
   }
-  .frise::before {            /* l'axe */
+  /* l'axe */
+  .frise::before {
     content: "";
     position: absolute;
     top: 0; bottom: 0; left: 50%;
@@ -102,34 +103,35 @@
   }
   .projet.vu { opacity: 1; transform: none; }
 
-  .projet::before {           /* le nœud sur l'axe */
+  /* le rond sur l'axe */
+  .projet::before {
     content: "";
     position: absolute;
     left: 50%;
     top: calc(var(--respiration) + var(--cy, .75rem));
     width: 12px; height: 12px;
     border-radius: 50%;
-    background: var(--filet);   /* rond plein, même gris que la frise */
+    background: var(--filet);
     transform: translate(-50%, -50%);
     transition: background-color .3s ease;
     z-index: 1;
   }
-  .projet::after {            /* le petit trait vers la carte */
+  /* le trait entre la carte et la date */
+  .projet::after {
     content: "";
     position: absolute;
     top: calc(var(--respiration) + var(--cy, .75rem));
     width: calc(var(--gouttiere) * 2 - .4rem);
     height: var(--axe, 3px);
     margin-top: calc(var(--axe, 3px) / -2);
-    --sens: to right;         /* le fondu se fait côté date */
+    --sens: to right;
     background: var(--filet);
-    /* fondu par masque : la couleur reste unie, seule l'opacité varie */
+    /* le fondu passe par un masque pour garder une couleur unie */
     -webkit-mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
             mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
     transition: background-color .3s ease;
-    z-index: 0;               /* sous le rond, il passe par son centre */
+    z-index: 0;
   }
-  /* de la carte, à travers l'axe, jusqu'à la date de l'autre côté */
   .projet:nth-child(odd)::after  { left: calc(50% - var(--gouttiere)); }
   .projet:nth-child(even)::after { left: calc(50% - var(--gouttiere) + .4rem); }
   .projet:has(.carte:hover)::before { background: var(--accent); }
@@ -142,7 +144,7 @@
     height: 1.5rem;
     line-height: 1.5rem;
     font-family: var(--mono);
-    font-size: .75rem;
+    font-size: .95rem;
     letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--doux);
@@ -189,48 +191,116 @@
     letter-spacing: -0.01em;
     transition: color .3s ease;
   }
-  /* au survol de la carte : le titre passe en couleur d'accent */
   .carte:hover .titre { color: var(--accent); }
 
-  /* alternance gauche / droite */
+  /* une carte à gauche, la suivante à droite */
   .projet:nth-child(odd) .carte  { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
   .projet:nth-child(odd) .date   { grid-column: 2; grid-row: 1; margin-left:  var(--gouttiere); text-align: left; }
   .projet:nth-child(even) .carte { grid-column: 2; grid-row: 1; margin-left:  var(--gouttiere); }
   .projet:nth-child(even) .date  { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); text-align: right; }
 
-  /* tags affichés en face de l'image (PC uniquement) */
-  .tags { display: none; }
+  /* skills et mots clefs en face de l'image (PC seulement) */
+  .lateral { display: none; }
   @media (min-width: 781px) {
-    .tags {
+    /* même hauteur que l'image, avec la date en haut : le bloc est
+       centré entre le bas de la date et le bas de l'image */
+    .lateral {
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+      aspect-ratio: 16 / 10;
+      min-height: 0;           /* pour que la zone ne grandisse pas avec son contenu */
+      padding-top: 1.5rem;     /* hauteur de la date */
+    }
+    .projet:nth-child(even) .lateral { align-items: flex-end; text-align: right; }
+    .l-bloc {
+      --ecart: 1rem;           /* entre hard skills et soft skills */
+      --ecart-tags: 2rem;      /* entre soft skills et mots clefs */
+      display: flex;
+      flex-direction: column;
+      gap: var(--ecart);
+      max-width: 30rem;        /* décide du retour à la ligne des mots clefs */
+      margin-block: auto;      /* centrage vertical */
+    }
+
+    .l-groupe {
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+    }
+    .projet:nth-child(even) .l-groupe { align-items: flex-end; }
+    .l-titre {
+      margin: 0;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: .62rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #3d4350;
+      line-height: 1.2;
+      opacity: .6;
+      transition: opacity .3s ease, transform .3s ease;
+    }
+    .l-groupe-tags { margin-top: calc(var(--ecart-tags) - var(--ecart)); }
+
+    .tags, .l-hard {
       display: flex;
       flex-wrap: wrap;
       gap: .4rem;
-      align-self: start;
-      margin: calc(1.5rem + .9rem) 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
-      max-width: 20rem;      /* largeur max : règle le nombre de tags avant retour à la ligne */
+    }
+    .projet:nth-child(even) .tags,
+    .projet:nth-child(even) .l-hard { justify-content: flex-end; }
+    .l-hard li {
+      padding: .2rem .55rem;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      color: #3f4fb0;
+      font-weight: 600;
+      font-family: var(--mono);
+      font-size: .66rem;
+      line-height: 1.3;
+    }
+    .l-soft {
+      margin: 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: .95rem;
+      line-height: 1.4;
+      color: #2a2f3a;
+    }
+    .l-hard li, .l-soft {
+      opacity: .6;
+      transition: opacity .3s ease, transform .3s ease;
     }
     .tags li {
       font-size: .68rem; padding: .25rem .7rem;
       opacity: .6;
       transition: opacity .3s ease, transform .3s ease, box-shadow .3s ease;
     }
-    /* sans survol possible (tactile pur) : tags pleinement visibles */
-    @media (hover: none) { .tags li { opacity: 1; } }
-    /* au survol de la carte (souris ou stylet) ou au focus clavier : tous les tags se soulèvent ensemble */
+    /* écrans tactiles : pas de survol, donc tout reste visible */
+    @media (hover: none) { .tags li, .l-hard li, .l-soft, .l-titre { opacity: 1; } }
+    /* au survol de la carte (ou au focus clavier), tout se soulève d'un coup */
+    .projet:has(.carte:hover) .l-titre,
+    .projet:has(.carte:focus-visible) .l-titre { opacity: 1; transform: translateY(-2px); }
     .projet:has(.carte:hover) .tags li,
     .projet:has(.carte:focus-visible) .tags li {
       opacity: 1;
       transform: translateY(-2px);
       box-shadow: 0 3px 8px -3px rgba(14, 17, 22, .25);
     }
-    /* au survol de la carte ou au focus clavier : la date se met en gras */
+    .projet:has(.carte:hover) .l-hard li,
+    .projet:has(.carte:focus-visible) .l-hard li,
+    .projet:has(.carte:hover) .l-soft,
+    .projet:has(.carte:focus-visible) .l-soft { opacity: 1; transform: translateY(-2px); }
+    /* la date passe en gras */
     .date { transition: color .3s ease, font-weight .3s ease; }
     .projet:has(.carte:hover) .date,
     .projet:has(.carte:focus-visible) .date { font-weight: 700; }
-    .projet:nth-child(odd)  .tags { grid-column: 2; grid-row: 1; margin-left: var(--gouttiere); }
-    .projet:nth-child(even) .tags { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); justify-content: flex-end; justify-self: end; }
+    .projet:nth-child(odd)  .lateral { grid-column: 2; grid-row: 1; margin-left: var(--gouttiere); }
+    .projet:nth-child(even) .lateral { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
   }
 
   .vide {
@@ -240,7 +310,7 @@
     font-size: .95rem;
   }
 
-  /* ───────── Aperçu détaillé ───────── */
+  /* Aperçu détaillé */
   .apercu {
     width: min(780px, calc(100vw - 2rem));
     max-height: min(88vh, 920px);
@@ -326,6 +396,65 @@
   .ap-tags li:nth-child(6n+4), .tags li:nth-child(6n+4) { background: #dbe5ec; color: #2f5470; }
   .ap-tags li:nth-child(6n+5), .tags li:nth-child(6n+5) { background: #e6dcea; color: #5e3f6e; }
   .ap-tags li:nth-child(6n),   .tags li:nth-child(6n)   { background: #e4e8d3; color: #55621f; }
+
+  /* hard skills et soft skills : deux colonnes avec un titre */
+  .ap-competences {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 0;
+    margin: 0 0 2rem;
+    padding: 1.5rem 0 0;
+    border-top: 1px solid var(--filet);
+  }
+  .ap-rubrique { flex: 1 1 16rem; padding: 0 1.25rem; text-align: center; }
+  .ap-rubrique + .ap-rubrique { border-left: 1px solid var(--filet); }
+  .ap-rubrique h3 {
+    margin: 0 0 .8rem;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #3d4350;
+  }
+  .ap-rubrique ul {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: .4rem;
+    margin: 0; padding: 0; list-style: none;
+  }
+  /* hard skills : cadre fin, angles droits */
+  .ap-hard li {
+    padding: .25rem .65rem;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    color: #3f4fb0;
+    font-weight: 600;
+    font-family: var(--mono);
+    font-size: .72rem;
+    line-height: 1.3;
+  }
+  /* 7 couleurs pour les hard skills (6 pour les mots clefs, donc ça ne se superpose pas) */
+  .l-hard li:nth-child(7n+2), .ap-hard li:nth-child(7n+2) { color: #a63a68; }
+  .l-hard li:nth-child(7n+3), .ap-hard li:nth-child(7n+3) { color: #17798a; }
+  .l-hard li:nth-child(7n+4), .ap-hard li:nth-child(7n+4) { color: #b8570e; }
+  .l-hard li:nth-child(7n+5), .ap-hard li:nth-child(7n+5) { color: #8a3fa8; }
+  .l-hard li:nth-child(7n+6), .ap-hard li:nth-child(7n+6) { color: #b3342f; }
+  .l-hard li:nth-child(7n),   .ap-hard li:nth-child(7n)   { color: #9a7b0a; }
+  /* soft skills : texte en italique, un par ligne */
+  .ap-soft { flex-direction: column; align-items: center; gap: .3rem; }
+  .ap-soft li {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: #2a2f3a;
+  }
+  @media (max-width: 640px) {
+    .ap-rubrique { padding: 0; }
+    .ap-rubrique + .ap-rubrique { border-left: 0; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+  }
+  /* le « … » quand des mots clefs sont masqués */
+  .tags li.plus { background: var(--filet); color: var(--doux); letter-spacing: .1em; }
   .ap-texte p {
     max-width: 62ch;
     margin: 0 auto 1rem;
@@ -358,7 +487,7 @@
     line-height: 1.5;
   }
 
-  /* ───────── PC : affichage un peu plus dense ───────── */
+  /* PC : un peu plus compact */
   @media (min-width: 781px) {
     :root { --respiration: 2.4rem; --gouttiere: 2.5rem; }
     .entete { padding-top: clamp(3rem, 10vh, 6rem); }
@@ -366,13 +495,13 @@
     .titre { margin-top: .75rem; }
   }
 
-  /* ───────── Petits écrans ───────── */
+  /* Petits écrans */
   @media (max-width: 780px) {
     :root { --gouttiere: 1.5rem; }
     .frise { padding-left: 1.25rem; padding-right: 1.25rem; }
     .frise::before { left: calc(1.25rem + 5px); }
 
-    .projet { display: block; padding-left: 2.25rem; --cy: calc(.75rem + 2px); }  /* milieu réel du texte de la date */
+    .projet { display: block; padding-left: 2.25rem; --cy: calc(.75rem + 2px); }  /* --cy : milieu du texte de la date */
     .projet::before { left: 5px; }
     .projet:nth-child(odd)::after,
     .projet:nth-child(even)::after { left: 5px; right: auto; width: calc(2.25rem - 5px - .4rem); }
@@ -391,7 +520,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .projet { opacity: 1; transform: none; transition: none; }
-    .tags li { transition: none; transform: none !important; }
+    .tags li, .l-hard li, .l-soft, .l-titre { transition: none; transform: none !important; }
     .date { transition: none; }
     .vignette img, .titre { transition: none; }
     .apercu[open], .apercu::backdrop { animation: none; }
@@ -399,13 +528,12 @@
 </style>
 
 <script data-goatcounter="https://marceau-cottin.goatcounter.com/count"
-            async src="//gc.zgo.at/count.js"></script>
+            async src="https://gc.zgo.at/count.js"></script>
 
 </head>
 
 <body>
 
-<!-- EN-TÊTE -->
 <header class="entete">
   <h1>Marceau COTTIN</h1>
   <p>Étudiant ingénieur passionné par la mécatronique et les énergies. J'aime concevoir et prototyper des systèmes où mécanique, électronique et logiciel travaillent ensemble.</p>
@@ -424,6 +552,10 @@
     <p class="ap-meta"></p>
     <h2 id="ap-titre"></h2>
     <ul class="ap-tags"></ul>
+    <div class="ap-competences" hidden>
+      <section class="ap-rubrique" id="ap-hard-bloc"><h3>Hard skills</h3><ul class="ap-hard"></ul></section>
+      <section class="ap-rubrique" id="ap-soft-bloc"><h3>Soft skills</h3><ul class="ap-soft"></ul></section>
+    </div>
     <div class="ap-texte"></div>
   </div>
 </dialog>
@@ -432,13 +564,12 @@
 (() => {
   'use strict';
 
-  /* ───────── Réglages ───────── */
-  const RECENT_EN_PREMIER = true;   // false : du plus ancien au plus récent
+  // réglages
+  const RECENT_EN_PREMIER = true;   // false pour trier du plus ancien au plus récent
   const NB_MAX_PROJETS    = 99;
 
-  /* ───────── Collecte des projets ─────────
-     Chaque fichier projects/projet-NN.js appelle ajouterProjet({...}).
-     Le chargement s'arrête au premier numéro manquant. */
+  // Chaque fichier projects/projet-NN.js appelle ajouterProjet({...}).
+  // Le chargement s'arrête au premier numéro manquant.
   const projets = [];
   window.ajouterProjet = (p) => { projets.push(p); };
 
@@ -451,13 +582,14 @@
     titre:  apercu.querySelector('h2'),
     tags:   apercu.querySelector('.ap-tags'),
     texte:  apercu.querySelector('.ap-texte'),
+    comp:   apercu.querySelector('.ap-competences'),
   };
 
   let liste = [];
   let boutons = [];
   let courant = -1;
 
-  /* ───────── Utilitaires ───────── */
+  // petits outils
   const el = (tag, classe, texte) => {
     const n = document.createElement(tag);
     if (classe) n.className = classe;
@@ -480,7 +612,7 @@
     return new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: 'UTC' }).format(horodate(s));
   };
 
-  /* ───────── Apparition au défilement ───────── */
+  // les projets apparaissent quand on scrolle
   const observateur = 'IntersectionObserver' in window
     ? new IntersectionObserver((entrees) => {
         entrees.forEach((e) => {
@@ -489,7 +621,7 @@
       }, { rootMargin: '0px 0px -6% 0px' })
     : null;
 
-  /* ───────── Construction de la frise ───────── */
+  // construction de la frise
   function creer(p, i) {
     const li = el('li', 'projet');
 
@@ -513,11 +645,34 @@
     bouton.addEventListener('click', () => ouvrir(i));
 
     li.append(date, bouton);
-    if (p.tags && p.tags.length) {
-      const ul = el('ul', 'tags');
-      ul.setAttribute('aria-label', 'Tags');
-      p.tags.forEach((t) => ul.append(el('li', null, t)));
-      li.append(ul);
+    const ens  = p.enseignements || {};
+    const hard = ens.hard || [], soft = ens.soft || [], tags = p.tags || [];
+
+    const groupe = (titre, contenu, classe) => {
+      const s = el('section', 'l-groupe' + (classe ? ' ' + classe : ''));
+      s.append(el('h3', 'l-titre', titre), contenu);
+      return s;
+    };
+
+    if (hard.length || soft.length || tags.length) {
+      const lat = el('div', 'lateral');
+      const groupes = el('div', 'l-bloc');
+      if (hard.length) {
+        const ul = el('ul', 'l-hard');
+        hard.forEach((t) => ul.append(el('li', null, t)));
+        groupes.append(groupe('Hard skills', ul));
+      }
+      if (soft.length) {
+        const pp = el('p', 'l-soft', soft.join('\u00a0· '));
+        groupes.append(groupe('Soft skills', pp));
+      }
+      if (tags.length) {
+        const ul = el('ul', 'tags');
+        tags.forEach((t) => ul.append(el('li', null, t)));
+        groupes.append(groupe('Mots clefs', ul, 'l-groupe-tags'));
+      }
+      lat.append(groupes);
+      li.append(lat);
     }
     boutons[i] = bouton;
     observateur ? observateur.observe(li) : li.classList.add('vu');
@@ -536,9 +691,44 @@
       return;
     }
     frise.replaceChildren(...liste.map(creer));
+    requestAnimationFrame(ajusterTags);
   }
 
-  /* ───────── Aperçu détaillé ───────── */
+  // Si le bloc est trop haut pour la zone en face de l'image,
+  // on masque les derniers mots clefs et on met un « … » à la place.
+  function ajusterTags() {
+    frise.querySelectorAll('.projet').forEach((projet) => {
+      const ul = projet.querySelector('.tags');
+      const lat = projet.querySelector('.lateral');
+      const groupes = projet.querySelector('.l-bloc');
+      if (!ul || !lat || !groupes) return;
+
+      ul.querySelectorAll('.plus').forEach((n) => n.remove());
+      const items = [...ul.children];
+      items.forEach((n) => { n.hidden = false; });
+      if (!ul.offsetParent) return;   // masqué sur mobile
+
+      const cs = getComputedStyle(lat);
+      const dispo = lat.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const trop = () => groupes.offsetHeight > dispo + 1;
+      if (!trop()) return;
+
+      const plus = el('li', 'plus', '…');
+      ul.append(plus);
+      let visibles = items.length;
+      while (visibles > 0 && trop()) {
+        visibles--;
+        items[visibles].hidden = true;
+      }
+      const caches = items.slice(visibles).map((n) => n.textContent);
+      plus.title = caches.join(', ');
+      plus.setAttribute('aria-label', `${caches.length} mots clefs de plus : ${caches.join(', ')}`);
+    });
+  }
+  window.addEventListener('resize', ajusterTags);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterTags);
+
+  // aperçu détaillé
   function bloc(b) {
     if (typeof b === 'string') return b ? el('p', null, b) : null;
     if (!b || !b.image) return null;
@@ -566,6 +756,14 @@
     const tags = p.tags || [];
     ap.tags.replaceChildren(...tags.map((t) => el('li', null, t)));
     ap.tags.hidden = !tags.length;
+
+    const ens  = p.enseignements || {};
+    const hard = ens.hard || [], soft = ens.soft || [];
+    apercu.querySelector('.ap-hard').replaceChildren(...hard.map((t) => el('li', null, t)));
+    apercu.querySelector('.ap-soft').replaceChildren(...soft.map((t) => el('li', null, t)));
+    apercu.querySelector('#ap-hard-bloc').hidden = !hard.length;
+    apercu.querySelector('#ap-soft-bloc').hidden = !soft.length;
+    ap.comp.hidden = !(hard.length || soft.length);
 
     const paragraphes = Array.isArray(p.description)
       ? p.description
@@ -601,7 +799,7 @@
     if (e.key === 'ArrowLeft'  && courant > 0)                ouvrir(courant - 1);
   });
 
-  /* ───────── Chargement séquentiel des fichiers projet ───────── */
+  // chargement des fichiers projet, un par un
   function charger(n) {
     if (n > NB_MAX_PROJETS) return afficher();
     const avant  = projets.length;

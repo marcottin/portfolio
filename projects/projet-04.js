@@ -3,7 +3,11 @@ ajouterProjet({
   date: "2026-08",
   contexte: "Projet personnel",
   image: "images/Traqueur/affichage_energie.gif",
-  tags: ["C/C++ (ESP32)", "CAO", "Impression 3D", "API", "Électronique", "IHM"],
+  tags: ["ESP32", "C/C++", "API", "Impression 3D"],
+  enseignements: {
+    hard: ["Systèmes embarqués", "Programmation", "Électronique", "Conception 3D", "Interface homme-machine"],
+    soft: ["Autonomie", "Sens de l'optimisation", "Souci de l'utilisateur"]
+  },
   description: [
     "Ce boîtier permet de suivre la production solaire de la maison et de savoir, d'un coup d'œil, quels appareils essentiels (voiture électrique, lave-linge, etc.) peuvent être utilisés avec l'énergie disponible.",
     { image: "images/Traqueur/affichage_energie.gif", legende: "Affichage de l'énergie disponible pour la voiture électrique.", taille: 70 },
