@@ -19,23 +19,23 @@
     --sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono:  ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
 
-    --gouttiere: 3rem;   /* espace entre l'axe et les cartes */
-    --respiration: 2.25rem;
+    --gouttiere: 3rem;        /* espace entre l'axe et les cartes */
+    --respiration: 2.25rem;   /* espace au-dessus et en dessous de chaque projet */
     --grille-fine:  rgba(43, 110, 85, .07);
     --grille-nette: rgba(43, 110, 85, .13);
     --maille: 24px;
 
     --axe: 3px;
-    --taille-image: 70%;   /* largeur des images dans l'aperçu (85% sur petits écrans) */
+    --taille-image: 70%;      /* largeur des images dans l'aperçu (85% sur téléphone) */
 
     /* mêmes durées et mêmes courbes partout */
     --t-rapide: .2s;
     --t-normal: .35s;
     --t-lente:  .6s;
-    --ease:       cubic-bezier(.2, .7, .2, 1);   /* démarre vite, finit doucement */
-    --ease-inout: cubic-bezier(.45, 0, .2, 1);   /* pour les retours en arrière */
-    --decalage: 10px;                            /* de combien les éléments montent en apparaissant */
-    --vague: var(--t-normal);                    /* durée de la montée de la vague */
+    --ease:       cubic-bezier(.2, .7, .2, 1);   /* part vite, finit en douceur */
+    --ease-inout: cubic-bezier(.45, 0, .2, 1);   /* pour les retours */
+    --decalage: 10px;         /* de combien les éléments montent en apparaissant */
+    --vague: var(--t-normal); /* durée de la montée de la vague */
   }
 
   * { box-sizing: border-box; }
@@ -64,7 +64,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* En-tête */
+  /* ---------- En-tête ---------- */
   .entete {
     padding: clamp(4rem, 14vh, 9rem) 1.5rem 0;
     text-align: center;
@@ -84,7 +84,7 @@
     font-size: 1.0625rem;
   }
 
-  /* Frise */
+  /* ---------- Frise ---------- */
   .frise {
     position: relative;
     max-width: 1040px;
@@ -109,7 +109,7 @@
     padding: var(--respiration) 0;
   }
 
-  /* apparition au scroll : la carte d'abord, puis la date, puis les skills */
+  /* apparition au scroll : la carte, puis la date, puis les skills */
   .projet .carte,
   .projet .date,
   .projet .lateral {
@@ -135,7 +135,7 @@
     content: "";
     position: absolute;
     left: 50%;
-    top: calc(var(--respiration) + var(--cy, .75rem));
+    top: calc(var(--respiration) + var(--cy, .75rem));   /* --cy : milieu de la date */
     width: 12px; height: 12px;
     border-radius: 50%;
     background: var(--filet);
@@ -151,11 +151,11 @@
     position: absolute;
     top: calc(var(--respiration) + var(--cy, .75rem));
     width: calc(var(--gouttiere) * 2 - .4rem);
-    height: var(--axe, 3px);
-    margin-top: calc(var(--axe, 3px) / -2);
+    height: var(--axe);
+    margin-top: calc(var(--axe) / -2);
     --sens: to right;
     background: var(--filet);
-    /* le fondu passe par un masque pour garder une couleur unie */
+    /* fondu par un masque, pour que la couleur reste unie */
     -webkit-mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
             mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
     opacity: 0;
@@ -166,13 +166,13 @@
   .projet.vu::before,
   .projet.vu::after { opacity: 1; }
   .projet:nth-child(odd)::after  { left: calc(50% - var(--gouttiere)); }
-  .projet:nth-child(even)::after { left: calc(50% - var(--gouttiere) + .4rem); }
-  .projet.actif::before { background: var(--accent); }
-  .projet.actif::after  { background: var(--accent); }
-  .projet:nth-child(even)::after { --sens: to left; }
+  .projet:nth-child(even)::after { left: calc(50% - var(--gouttiere) + .4rem); --sens: to left; }
+  .projet.actif::before,
+  .projet.actif::after { background: var(--accent); }
   .projet.actif .date { color: var(--accent); font-weight: 700; }
 
   .date {
+    display: block;   /* <time> est inline par défaut : sur téléphone, sa marge et son animation étaient ignorées */
     align-self: start;
     height: 1.5rem;
     line-height: 1.5rem;
@@ -181,7 +181,7 @@
     letter-spacing: .1em;
     text-transform: uppercase;
     font-weight: 500;
-    color: rgba(61, 67, 80, .6);   /* même teinte que « Hard skills » et « Mots clefs » au repos */
+    color: rgba(61, 67, 80, .6);   /* même gris que « Hard skills » et « Mots clefs » au repos */
     font-variant-numeric: tabular-nums;
   }
 
@@ -218,7 +218,7 @@
     .carte:hover .vignette img { transform: scale(1.02); }
   }
 
-  /* les images se fondent une fois chargées (le JS ajoute la classe « pret ») */
+  /* les images arrivent en fondu une fois chargées (le JS ajoute .pret) */
   .vignette img, .ap-visuel img, .ap-figure img { opacity: 0; }
   .vignette img.pret, .ap-visuel img.pret, .ap-figure img.pret { opacity: 1; }
   .ap-visuel img, .ap-figure img { transition: opacity var(--t-lente) var(--ease); }
@@ -246,24 +246,26 @@
   /* skills et mots clefs en face de l'image (PC seulement) */
   .lateral { display: none; }
   @media (min-width: 781px) {
-    /* même hauteur que l'image, avec la date en haut : le bloc est
-       centré entre le bas de la date et le bas de l'image */
+    /* même hauteur que l'image, la date en haut :
+       le bloc est centré entre le bas de la date et le bas de l'image */
     .lateral {
       display: flex;
       flex-direction: column;
       align-self: start;
       aspect-ratio: 16 / 10;
-      min-height: 0;           /* pour que la zone ne grandisse pas avec son contenu */
+      min-height: 0;           /* la zone ne doit pas grandir avec son contenu */
       padding-top: 1.5rem;     /* hauteur de la date */
     }
-    .projet:nth-child(even) .lateral { align-items: flex-end; text-align: right; }
+    .projet:nth-child(odd)  .lateral { grid-column: 2; grid-row: 1; margin-left: var(--gouttiere); }
+    .projet:nth-child(even) .lateral { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); align-items: flex-end; text-align: right; }
+
     .l-bloc {
       --ecart: 1rem;           /* entre hard skills et soft skills */
-      --ecart-tags: 1.5rem;    /* entre soft skills et mots clefs (doit rester > --ecart) */
+      --ecart-tags: 1.5rem;    /* entre soft skills et mots clefs (plus grand que --ecart) */
       display: flex;
       flex-direction: column;
       gap: var(--ecart);
-      max-width: 30rem;        /* décide du retour à la ligne des mots clefs */
+      max-width: 30rem;        /* règle le retour à la ligne des mots clefs */
       margin-block: auto;      /* centrage vertical */
     }
 
@@ -273,6 +275,9 @@
       gap: .2rem;
     }
     .projet:nth-child(even) .l-groupe { align-items: flex-end; }
+    /* marge en plus seulement s'il y a un groupe avant, sinon ça décale le centrage */
+    .l-groupe + .l-groupe-tags { margin-top: calc(var(--ecart-tags) - var(--ecart)); }
+
     .l-titre {
       margin: 0;
       font-family: var(--mono);
@@ -282,11 +287,7 @@
       text-transform: uppercase;
       color: #3d4350;
       line-height: 1.2;
-      opacity: .6;
-      transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease);
     }
-    /* marge en plus seulement s'il y a un groupe avant : sinon elle décalerait le centrage */
-    .l-groupe + .l-groupe-tags { margin-top: calc(var(--ecart-tags) - var(--ecart)); }
 
     .tags, .l-hard {
       display: flex;
@@ -298,6 +299,7 @@
     }
     .projet:nth-child(even) .tags,
     .projet:nth-child(even) .l-hard { justify-content: flex-end; }
+
     .l-hard li {
       padding: .2rem .55rem;
       border: 1px solid currentColor;
@@ -316,42 +318,42 @@
       line-height: 1.4;
       color: #2a2f3a;
     }
-    .l-hard li, .l-soft {
+    /* « .lateral » devant, sinon la règle commune des pastilles (plus bas) écrase la taille */
+    .lateral .tags li { padding: .25rem .7rem; font-size: .68rem; }
+
+    /* au repos tout est un peu effacé */
+    .l-titre, .l-hard li, .l-soft, .lateral .tags li {
       opacity: .6;
       transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease);
     }
-    .tags li {
-      font-size: .68rem; padding: .25rem .7rem;
-      opacity: .6;
+    .lateral .tags li {
       transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease), box-shadow var(--t-normal) var(--ease);
     }
     /* écrans tactiles : pas de survol, donc tout reste visible */
     @media (hover: none) {
-      .tags li, .l-hard li, .l-soft, .l-titre { opacity: 1; }
-      .date { color: #3d4350; }   /* les petits titres sont pleins ici : la date suit */
+      .l-titre, .l-hard li, .l-soft, .lateral .tags li { opacity: 1; }
+      .date { color: #3d4350; }   /* les petits titres sont pleins ici, la date aussi */
     }
-    /* projet actif (survol, focus clavier, ou encore actif après un scroll) : tout se soulève d'un coup */
-    .projet.actif .l-titre { opacity: 1; transform: translateY(-2px); }
+    /* projet actif (survol, focus clavier, ou toujours sous la souris après un scroll) */
+    .projet.actif .l-titre,
+    .projet.actif .l-hard li,
+    .projet.actif .l-soft { opacity: 1; transform: translateY(-2px); }
     .projet.actif .tags li {
       opacity: 1;
       transform: translateY(-2px);
       box-shadow: 0 2px 6px -4px rgba(14, 17, 22, .22);
     }
-    .projet.actif .l-hard li,
-    .projet.actif .l-soft { opacity: 1; transform: translateY(-2px); }
-    .projet:nth-child(odd)  .lateral { grid-column: 2; grid-row: 1; margin-left: var(--gouttiere); }
-    .projet:nth-child(even) .lateral { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
   }
 
-  /* vague verte qui monte du bas de l'écran jusqu'au rond.
-     C'est un vrai élément enfant du <li> (et pas un ::before de .date) :
-     .date a une transform pendant son apparition, ce qui décalait la vague */
+  /* La vague verte qui monte du bas de l'écran jusqu'au rond.
+     C'est un <span> à part dans le <li> : en ::before de .date,
+     elle était décalée par la translation d'apparition de la date. */
   .vague {
     position: absolute;
     left: 50%;
-    top: calc(var(--respiration) + var(--cy, .75rem));   /* part du rond… */
+    top: calc(var(--respiration) + var(--cy, .75rem));   /* part du rond */
     width: var(--axe);
-    height: var(--vague-h, 0px);                        /* …et descend jusqu'au bas de l'écran (recalculé en JS à chaque scroll) */
+    height: var(--vague-h, 0px);                        /* jusqu'au bas de l'écran, calculé en JS */
     background: var(--accent);
     transform: translateX(-50%) scaleY(0);
     transform-origin: bottom;
@@ -366,7 +368,7 @@
     transition-timing-function: var(--ease);
   }
 
-  /* le rond, le trait et le reste n'attendent la vague qu'à l'activation */
+  /* le rond, le trait et la colonne attendent la vague, mais seulement à l'allumage */
   .projet.actif::before,
   .projet.actif::after,
   .projet.actif .date,
@@ -382,7 +384,7 @@
     font-size: .95rem;
   }
 
-  /* Aperçu détaillé */
+  /* ---------- Aperçu détaillé ---------- */
   .apercu {
     width: min(780px, calc(100vw - 2rem));
     max-height: min(88vh, 920px);
@@ -444,15 +446,45 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
+
+  /* petits titres : « Mots clefs », « Description du projet » */
+  .ap-sous-titre {
+    margin: 0 0 .6rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #3d4350;
+  }
+  .ap-tags-titre { margin-bottom: .8rem; }
+
+  /* l'encadré mots clefs + skills, bien séparé de la description */
+  .ap-fiche {
+    --fiche-fond:  #f4f7f5;   /* vert-gris très pâle, à peine teinté */
+    --fiche-trait: #d0dbd5;   /* cadre et séparateurs, un ton au-dessus du fond */
+    /* séparateurs en tirets : 6px de trait, 5px de vide (un border dashed fait des tirets trop courts) */
+    --tirets: repeating-linear-gradient(to right, var(--fiche-trait) 0 6px, transparent 6px 11px);
+    container-type: inline-size;   /* les colonnes suivent la largeur de l'encadré, pas celle de l'écran */
+    max-width: 36rem;              /* moins large que le texte, centré */
+    margin: 0 auto 2.75rem;
+    padding: 1.5rem 1.75rem 1.75rem;
+    border: 1px solid var(--fiche-trait);
+    border-radius: 10px;
+    background: var(--fiche-fond);
+  }
+
   .ap-tags {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: .45rem;
-    margin: 0 0 1.7rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
+  /* pastilles colorées, dans l'aperçu et dans la colonne de la frise */
   .ap-tags li, .tags li {
     padding: .3rem .8rem;
     border-radius: 999px;
@@ -468,6 +500,8 @@
   .ap-tags li:nth-child(6n+4), .tags li:nth-child(6n+4) { background: #dbe5ec; color: #2f5470; }
   .ap-tags li:nth-child(6n+5), .tags li:nth-child(6n+5) { background: #e6dcea; color: #5e3f6e; }
   .ap-tags li:nth-child(6n),   .tags li:nth-child(6n)   { background: #e4e8d3; color: #55621f; }
+  /* le « … » quand des mots clefs sont masqués */
+  .tags li.plus { background: var(--filet); color: var(--doux); letter-spacing: .1em; }
 
   /* hard skills et soft skills : deux colonnes avec un titre */
   .ap-competences {
@@ -475,10 +509,17 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 1.5rem 0;
-    margin: 0 0 3rem;
+    margin: 0;
   }
-  .ap-rubrique { flex: 1 1 16rem; padding: 0 1.25rem; text-align: center; }
-  .ap-rubrique + .ap-rubrique { border-left: 1px solid var(--filet); }
+  /* tirets entre les mots clefs et les skills, seulement s'il y a les deux */
+  .ap-tags:not([hidden]) + .ap-competences {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    background: var(--tirets) top / 100% 1px no-repeat;
+  }
+  .ap-rubrique { flex: 1 1 14rem; padding: 0 1.25rem; text-align: center; }
+  /* :not([hidden]) : pas de trait si les hard skills sont absents */
+  .ap-rubrique:not([hidden]) + .ap-rubrique { border-left: 1px solid var(--fiche-trait); }
   .ap-rubrique h3 {
     margin: 0 0 .8rem;
     font-family: var(--mono);
@@ -493,7 +534,7 @@
     gap: .4rem;
     margin: 0; padding: 0; list-style: none;
   }
-  /* hard skills : cadre fin, angles droits */
+  /* hard skills : cadre fin, angles presque droits */
   .ap-hard li {
     padding: .25rem .65rem;
     border: 1px solid currentColor;
@@ -504,14 +545,14 @@
     font-size: .72rem;
     line-height: 1.3;
   }
-  /* 7 couleurs pour les hard skills (6 pour les mots clefs, donc ça ne se superpose pas) */
+  /* 7 couleurs pour les hard skills (6 pour les mots clefs, comme ça ça ne tombe jamais pareil) */
   .l-hard li:nth-child(7n+2), .ap-hard li:nth-child(7n+2) { color: #a63a68; }
   .l-hard li:nth-child(7n+3), .ap-hard li:nth-child(7n+3) { color: #17798a; }
   .l-hard li:nth-child(7n+4), .ap-hard li:nth-child(7n+4) { color: #b8570e; }
   .l-hard li:nth-child(7n+5), .ap-hard li:nth-child(7n+5) { color: #8a3fa8; }
   .l-hard li:nth-child(7n+6), .ap-hard li:nth-child(7n+6) { color: #b3342f; }
   .l-hard li:nth-child(7n),   .ap-hard li:nth-child(7n)   { color: #9a7b0a; }
-  /* soft skills : texte en italique, un par ligne */
+  /* soft skills : en italique, un par ligne */
   .ap-soft { flex-direction: column; align-items: center; gap: .3rem; }
   .ap-soft li {
     font-family: var(--serif);
@@ -519,24 +560,18 @@
     font-size: 1.05rem;
     color: #2a2f3a;
   }
-  @media (max-width: 640px) {
-    .ap-rubrique { padding: 0; }
-    .ap-rubrique + .ap-rubrique { border-left: 0; }
+  /* encadré étroit (téléphone) : hard skills au-dessus des soft skills */
+  @container (max-width: 28rem) {
+    .ap-competences { flex-direction: column; gap: 0; }
+    .ap-rubrique { flex: none; padding: 0; }
+    .ap-rubrique:not([hidden]) + .ap-rubrique {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-left: 0;
+      background: var(--tirets) top / 100% 1px no-repeat;
+    }
   }
-  /* le « … » quand des mots clefs sont masqués */
-  .tags li.plus { background: var(--filet); color: var(--doux); letter-spacing: .1em; }
-  /* petits titres : « Mots clefs » avant les tags, « Description du projet » avant le texte */
-  .ap-sous-titre {
-    margin: 0 0 .6rem;
-    text-align: center;
-    font-family: var(--mono);
-    font-weight: 600;
-    font-size: .7rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: #3d4350;
-  }
-  .ap-tags-titre { margin-bottom: .8rem; }
+
   .ap-texte p {
     max-width: 62ch;
     margin: 0 auto 1rem;
@@ -569,7 +604,7 @@
     line-height: 1.5;
   }
 
-  /* PC : un peu plus compact */
+  /* ---------- PC : un peu plus compact ---------- */
   @media (min-width: 781px) {
     :root { --respiration: 2.4rem; --gouttiere: 2.5rem; }
     .entete { padding-top: clamp(3rem, 10vh, 6rem); }
@@ -577,14 +612,14 @@
     .titre { margin-top: .75rem; }
   }
 
-  /* Petits écrans */
+  /* ---------- Téléphone ---------- */
   @media (max-width: 780px) {
     :root { --gouttiere: 1.5rem; --taille-image: 85%; }
     .frise { padding-left: 1.25rem; padding-right: 1.25rem; }
     .frise::before { left: calc(1.25rem + 5px); }
 
-    .projet { display: block; padding-left: 2.25rem; --cy: calc(.75rem + 2px); }  /* --cy : milieu du texte de la date */
-    .projet::before { left: 5px; }
+    .projet { display: block; padding-left: 2.25rem; }
+    .projet::before,
     .vague { left: 5px; }
     .projet:nth-child(odd)::after,
     .projet:nth-child(even)::after { left: 5px; right: auto; width: calc(2.25rem - 5px - .4rem); }
@@ -611,18 +646,18 @@
     }
     .apercu[open] { animation: monte .4s var(--ease); }
     @keyframes monte { from { transform: translateY(100%); } to { transform: none; } }
+
+    .apercu h2 { margin-bottom: 2rem; }
+    .ap-fiche { margin-bottom: 2.25rem; padding: 1.25rem 1rem 1.4rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .projet .carte, .projet .date, .projet .lateral,
     .projet::before, .projet::after { opacity: 1; transform: none; transition: none; }
+    .l-titre, .l-hard li, .l-soft, .lateral .tags li { transition: none; transform: none !important; }
+    .vignette img, .titre, .vague { transition: none; }
     .ap-visuel img, .ap-figure img { transition: none; }
-    .tags li, .l-hard li, .l-soft, .l-titre { transition: none; transform: none !important; }
-    .date { transition: none; }
-    .vignette img, .titre { transition: none; }
     .apercu[open], .apercu::backdrop { animation: none; }
-    .vague { transition: none; }
-    .projet *, .projet::before, .projet::after { transition-delay: 0s !important; }
   }
 </style>
 
@@ -650,13 +685,17 @@
   <div class="ap-corps">
     <p class="ap-meta"></p>
     <h2 id="ap-titre"></h2>
-    <h3 class="ap-sous-titre ap-tags-titre">Mots clefs</h3>
-    <ul class="ap-tags"></ul>
-    <div class="ap-competences" hidden>
-      <section class="ap-rubrique" id="ap-hard-bloc"><h3>Hard skills</h3><ul class="ap-hard"></ul></section>
-      <section class="ap-rubrique" id="ap-soft-bloc"><h3>Soft skills</h3><ul class="ap-soft"></ul></section>
-    </div>
-    <h3 class="ap-sous-titre">Description du projet</h3>
+
+    <section class="ap-fiche" aria-label="Mots clefs et compétences">
+      <h3 class="ap-sous-titre ap-tags-titre">Mots clefs</h3>
+      <ul class="ap-tags"></ul>
+      <div class="ap-competences" hidden>
+        <section class="ap-rubrique" id="ap-hard-bloc"><h3>Hard skills</h3><ul class="ap-hard"></ul></section>
+        <section class="ap-rubrique" id="ap-soft-bloc"><h3>Soft skills</h3><ul class="ap-soft"></ul></section>
+      </div>
+    </section>
+
+    <h3 class="ap-sous-titre ap-desc-titre">Description du projet</h3>
     <div class="ap-texte"></div>
   </div>
 </dialog>
@@ -666,7 +705,7 @@
   'use strict';
 
   // réglages
-  const RECENT_EN_PREMIER = true;   // false pour trier du plus ancien au plus récent
+  const RECENT_EN_PREMIER = true;   // false : du plus ancien au plus récent
   const NB_MAX_PROJETS    = 99;
 
   // Chaque fichier projects/projet-NN.js appelle ajouterProjet({...}).
@@ -677,28 +716,29 @@
   const frise  = document.getElementById('frise');
   const apercu = document.getElementById('apercu');
   const ap = {
-    visuel: apercu.querySelector('.ap-visuel'),
-    image:  apercu.querySelector('.ap-visuel img'),
-    meta:   apercu.querySelector('.ap-meta'),
-    titre:  apercu.querySelector('h2'),
-    tags:   apercu.querySelector('.ap-tags'),
+    visuel:    apercu.querySelector('.ap-visuel'),
+    image:     apercu.querySelector('.ap-visuel img'),
+    corps:     apercu.querySelector('.ap-corps'),
+    meta:      apercu.querySelector('.ap-meta'),
+    titre:     apercu.querySelector('#ap-titre'),
+    fiche:     apercu.querySelector('.ap-fiche'),
     tagsTitre: apercu.querySelector('.ap-tags-titre'),
-    texte:  apercu.querySelector('.ap-texte'),
-    sousTitre: apercu.querySelector('.ap-sous-titre'),
-    comp:   apercu.querySelector('.ap-competences'),
+    tags:      apercu.querySelector('.ap-tags'),
+    comp:      apercu.querySelector('.ap-competences'),
+    hardBloc:  apercu.querySelector('#ap-hard-bloc'),
+    hard:      apercu.querySelector('.ap-hard'),
+    softBloc:  apercu.querySelector('#ap-soft-bloc'),
+    soft:      apercu.querySelector('.ap-soft'),
+    descTitre: apercu.querySelector('.ap-desc-titre'),
+    texte:     apercu.querySelector('.ap-texte'),
   };
 
-  let liste = [];
+  let liste   = [];   // les projets, dans l'ordre de la frise
   let boutons = [];
-  let courant = -1;
+  let courant = -1;   // projet affiché dans l'aperçu
 
-  // petits outils
-  // fondu d'une image quand elle est chargée
-  const fondu = (img) => {
-    if (img.complete && img.naturalWidth) img.classList.add('pret');
-    else img.addEventListener('load', () => img.classList.add('pret'), { once: true });
-  };
-  const moinsDeMouvement = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------- petits outils ----------
 
   const el = (tag, classe, texte) => {
     const n = document.createElement(tag);
@@ -706,7 +746,17 @@
     if (texte) n.textContent = texte;
     return n;
   };
+  const enLi = (textes) => textes.map((t) => el('li', null, t));
 
+  // fondu d'une image une fois chargée
+  function fondu(img) {
+    if (img.complete && img.naturalWidth) img.classList.add('pret');
+    else img.addEventListener('load', () => img.classList.add('pret'), { once: true });
+  }
+
+  const moinsDeMouvement = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // dates acceptées : "2024", "2024-03" ou "2024-03-15"
   const estDate  = (s) => /^\d{4}(-\d{2}){0,2}$/.test(String(s));
   const horodate = (s) => {
     if (!estDate(s)) return 0;
@@ -731,95 +781,109 @@
       }, { rootMargin: '0px 0px -6% 0px' })
     : null;
 
-  // projet « actif » : reste allumé pendant le scroll
+
+  // ---------- projet actif ----------
+  // .actif allume le rond, la date et la colonne, et fait monter la vague.
+  // Survol à la souris ou focus au clavier. Pendant un scroll, c'est la carte
+  // qui passe sous la souris : on la suit nous-mêmes (voir suivreSouris).
+
   let projetActif = null;
+  let modalOuvert = false;   // aperçu ouvert : la frise ne bouge plus
+  let clavier = false;       // dernière interaction au clavier ?
+  let souris = null;         // dernière position de la souris
   let dernierScroll = 0;
-  let rafVague = 0;
-  let modalOuvert = false;   // true tant que l'aperçu est ouvert : la frise ne doit alors pas changer d'état
-  let clavier = false;       // true si la dernière interaction était au clavier
-  let souris = null;         // dernière position réelle de la souris
-  let minuteurVide = 0;      // extinction différée quand le curseur est sur du vide après un scroll
+  let minuteur = 0;
+  let raf = 0;
+
   document.addEventListener('keydown', () => { clavier = true; }, true);
   document.addEventListener('pointerdown', () => { clavier = false; }, true);
-  const defilementRecent = () => performance.now() - dernierScroll < 250;
 
-  // hauteur de la vague : du rond jusqu'au bas de l'écran.
-  // Le rond ne bouge que si on redimensionne la fenêtre, donc on le mesure une fois seulement.
-  let rondActif = 0;
-  let vagueH = -1;
+  const scrollRecent = () => performance.now() - dernierScroll < 250;
+  const aLeFocus = (li) => li.querySelector('.carte').matches(':focus-visible');
+
+  // la vague va du rond jusqu'au bas de l'écran
+  let posRond = 0;         // ne change qu'au redimensionnement, on le mesure à l'activation
+  let hauteurVague = -1;
+
   function mesurerRond(li) {
-    rondActif = parseFloat(getComputedStyle(li, '::before').top);
+    posRond = parseFloat(getComputedStyle(li, '::before').top);
   }
   function mesurerVague(li) {
-    const h = Math.max(0, Math.round(innerHeight - li.getBoundingClientRect().top - rondActif));
-    if (h === vagueH) return;   // même valeur qu'avant, rien à faire
-    vagueH = h;
+    const h = Math.max(0, Math.round(innerHeight - li.getBoundingClientRect().top - posRond));
+    if (h === hauteurVague) return;
+    hauteurVague = h;
     li.style.setProperty('--vague-h', h + 'px');
   }
+
   function activer(li) {
-    clearTimeout(minuteurVide); minuteurVide = 0;
-    if (modalOuvert || projetActif === li) return;
+    clearTimeout(minuteur);
+    if (modalOuvert || li === projetActif) return;
     desactiver();
     projetActif = li;
     mesurerRond(li);
-    vagueH = -1;
+    hauteurVague = -1;
     mesurerVague(li);
     li.classList.add('actif');
   }
+
   function desactiver(li) {
     if (!projetActif || (li && li !== projetActif)) return;
     projetActif.classList.remove('actif');
     projetActif = null;
   }
 
-  // la vague suit le scroll : elle descend toujours jusqu'au bas de l'écran
-  // et le projet allumé est toujours celui qui se trouve sous le curseur.
-  // Si le curseur passe sur du vide (entre deux cartes), on n'éteint qu'une fois le scroll
-  // terminé : sinon la vague redescendait puis remontait quand la même carte revenait sous le curseur.
+  // Regarde ce qu'il y a sous la souris et allume la bonne carte.
+  // Sur du vide (entre deux cartes), on attend un peu avant d'éteindre :
+  // sinon la vague redescend puis remonte dès que la carte revient sous le curseur.
   function suivreSouris() {
     if (!souris || modalOuvert) return;
-    const n = document.elementFromPoint(souris.x, souris.y);
-    const carte = n && n.closest('.carte');
-    clearTimeout(minuteurVide); minuteurVide = 0;
+    const sous = document.elementFromPoint(souris.x, souris.y);
+    const carte = sous && sous.closest('.carte');
+    clearTimeout(minuteur);
     if (carte) {
-      if (carte.parentNode !== projetActif) activer(carte.parentNode);
-    } else if (projetActif) {
-      minuteurVide = setTimeout(() => {
-        minuteurVide = 0;
-        if (!modalOuvert) desactiver();
-      }, 150);
+      activer(carte.parentNode);
+    } else if (projetActif && !aLeFocus(projetActif)) {
+      minuteur = setTimeout(() => { if (!modalOuvert) desactiver(); }, 150);
     }
   }
+
   addEventListener('scroll', () => {
     dernierScroll = performance.now();
-    if (rafVague) return;
-    rafVague = requestAnimationFrame(() => {
-      rafVague = 0;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
       if (projetActif) mesurerVague(projetActif);
       suivreSouris();
     });
   }, { passive: true });
+
   addEventListener('resize', () => {
+    ajusterTags();
     if (!projetActif) return;
     mesurerRond(projetActif);
     mesurerVague(projetActif);
   });
 
-  // un vrai mouvement de souris hors des cartes éteint la frise, même pendant un scroll.
-  // (les événements synthétiques générés par le scroll ont un déplacement nul : on les ignore)
+  // Vrai mouvement de souris : on allume la carte survolée, on éteint ailleurs.
+  // Le scroll génère des pointermove sans déplacement, on les ignore.
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') souris = { x: e.clientX, y: e.clientY };
-    if (!projetActif || modalOuvert || e.pointerType !== 'mouse') return;
-    if (!e.movementX && !e.movementY) return;
-    if (e.target.closest && e.target.closest('.carte')) return;
-    if (projetActif.querySelector('.carte').matches(':focus-visible')) return;
-    desactiver();
-  });
-  document.documentElement.addEventListener('pointerleave', () => {
-    if (!defilementRecent() && !modalOuvert) desactiver();
+    if (e.pointerType !== 'mouse') return;
+    souris = { x: e.clientX, y: e.clientY };
+    if (modalOuvert || (!e.movementX && !e.movementY)) return;
+    const carte = e.target.closest('.carte');
+    if (carte) activer(carte.parentNode);
+    else if (projetActif && !aLeFocus(projetActif)) desactiver();
   });
 
-  // construction de la frise
+  // la souris sort de la fenêtre
+  document.documentElement.addEventListener('pointerleave', () => {
+    souris = null;
+    if (projetActif && !scrollRecent() && !modalOuvert && !aLeFocus(projetActif)) desactiver();
+  });
+
+
+  // ---------- construction de la frise ----------
+
   function creer(p, i) {
     const li = el('li', 'projet');
 
@@ -841,54 +905,56 @@
       fondu(img);
     }
     bouton.append(vignette, el('span', 'titre', p.titre));
-    bouton.addEventListener('click', () => ouvrir(i));
 
-    // la souris et le stylet allument la frise, pas un simple toucher
+    bouton.addEventListener('click', () => ouvrir(i));
+    // la souris et le stylet allument la frise, un simple toucher non
     bouton.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') activer(li); });
-    bouton.addEventListener('focus', () => { if (bouton.matches(':focus-visible')) activer(li); });
     bouton.addEventListener('pointerleave', () => {
-      // pendant un scroll, la carte glisse sous le curseur : on garde l'état
-      if (!defilementRecent() && !modalOuvert && !bouton.matches(':focus-visible')) desactiver(li);
+      // pendant un scroll c'est la carte qui bouge, pas la souris : suivreSouris() s'en charge
+      if (!scrollRecent() && !modalOuvert && !aLeFocus(li)) desactiver(li);
     });
+    bouton.addEventListener('focus', () => { if (aLeFocus(li)) activer(li); });
     bouton.addEventListener('blur', () => { if (!modalOuvert && !bouton.matches(':hover')) desactiver(li); });
 
-    // la vague est un élément à part : elle ne doit pas être dans .date,
-    // qui est translatée pendant son apparition
     const vague = el('span', 'vague');
     vague.setAttribute('aria-hidden', 'true');
 
     li.append(date, bouton, vague);
-    const ens  = p.enseignements || {};
-    const hard = ens.hard || [], soft = ens.soft || [], tags = p.tags || [];
 
-    const groupe = (titre, contenu, classe) => {
-      const s = el('section', 'l-groupe' + (classe ? ' ' + classe : ''));
-      s.append(el('h3', 'l-titre', titre), contenu);
-      return s;
-    };
+    // colonne en face de l'image : hard skills, soft skills, mots clefs
+    const { hard = [], soft = [] } = p.enseignements || {};
+    const tags = p.tags || [];
 
     if (hard.length || soft.length || tags.length) {
-      const lat = el('div', 'lateral');
+      const groupe = (titre, contenu, classe) => {
+        const s = el('section', classe ? 'l-groupe ' + classe : 'l-groupe');
+        s.append(el('h3', 'l-titre', titre), contenu);
+        return s;
+      };
       const groupes = el('div', 'l-bloc');
+
       if (hard.length) {
         const ul = el('ul', 'l-hard');
-        hard.forEach((t) => ul.append(el('li', null, t)));
+        ul.append(...enLi(hard));
         groupes.append(groupe('Hard skills', ul));
       }
       if (soft.length) {
-        const pp = el('p', 'l-soft', soft.join('\u00a0· '));
-        groupes.append(groupe('Soft skills', pp));
+        groupes.append(groupe('Soft skills', el('p', 'l-soft', soft.join('\u00a0· '))));
       }
       if (tags.length) {
         const ul = el('ul', 'tags');
-        tags.forEach((t) => ul.append(el('li', null, t)));
+        ul.append(...enLi(tags));
         groupes.append(groupe('Mots clefs', ul, 'l-groupe-tags'));
       }
-      lat.append(groupes);
-      li.append(lat);
+
+      const lateral = el('div', 'lateral');
+      lateral.append(groupes);
+      li.append(lateral);
     }
+
     boutons[i] = bouton;
-    observateur ? observateur.observe(li) : li.classList.add('vu');
+    if (observateur) observateur.observe(li);
+    else li.classList.add('vu');
     return li;
   }
 
@@ -897,33 +963,32 @@
     liste = projets
       .filter((p) => p && p.titre)
       .sort((a, b) => sens * (horodate(a.date) - horodate(b.date)));
-    boutons = [];
-    projetActif = null;
 
     if (!liste.length) {
       frise.replaceChildren(el('li', 'vide', 'Aucun projet trouvé dans le dossier « projects ».'));
       return;
     }
+    boutons = [];
     frise.replaceChildren(...liste.map(creer));
     requestAnimationFrame(ajusterTags);
   }
 
-  // Si le bloc est trop haut pour la zone en face de l'image,
-  // on masque les derniers mots clefs et on met un « … » à la place.
+  // Si la colonne est plus haute que l'image, on cache les derniers
+  // mots clefs et on met un « … » à la place.
   function ajusterTags() {
     frise.querySelectorAll('.projet').forEach((projet) => {
       const ul = projet.querySelector('.tags');
-      const lat = projet.querySelector('.lateral');
+      const lateral = projet.querySelector('.lateral');
       const groupes = projet.querySelector('.l-bloc');
-      if (!ul || !lat || !groupes) return;
+      if (!ul || !lateral || !groupes) return;
 
       ul.querySelectorAll('.plus').forEach((n) => n.remove());
       const items = [...ul.children];
       items.forEach((n) => { n.hidden = false; });
-      if (!ul.offsetParent) return;   // masqué sur mobile
+      if (!ul.offsetParent) return;   // colonne masquée (téléphone)
 
-      const cs = getComputedStyle(lat);
-      const dispo = lat.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const cs = getComputedStyle(lateral);
+      const dispo = lateral.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const trop = () => groupes.offsetHeight > dispo + 1;
       if (!trop()) return;
 
@@ -939,12 +1004,14 @@
       plus.setAttribute('aria-label', `${caches.length} mots clefs de plus : ${caches.join(', ')}`);
     });
   }
-  window.addEventListener('resize', ajusterTags);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterTags);
 
-  // aperçu détaillé
+
+  // ---------- aperçu détaillé ----------
+
+  // un morceau de description : du texte, ou { image, legende }
   function bloc(b) {
-    if (typeof b === 'string') return b ? el('p', null, b) : null;
+    if (typeof b === 'string') return b.trim() ? el('p', null, b.trim()) : null;
     if (!b || !b.image) return null;
 
     const fig = el('figure', 'ap-figure');
@@ -962,27 +1029,29 @@
 
   function remplir(p) {
     ap.titre.textContent = p.titre;
-    ap.meta.textContent  = [p.date && formater(p.date), p.contexte].filter(Boolean).join('  ·  ');
-    ap.meta.hidden       = !ap.meta.textContent;
+    ap.meta.textContent = [p.date && formater(p.date), p.contexte].filter(Boolean).join(' · ');
+    ap.meta.hidden = !ap.meta.textContent;
 
+    // l'encadré : mots clefs, puis hard et soft skills
     const tags = p.tags || [];
-    ap.tags.replaceChildren(...tags.map((t) => el('li', null, t)));
-    ap.tags.hidden = !tags.length;
-    ap.tagsTitre.hidden = !tags.length;
+    const { hard = [], soft = [] } = p.enseignements || {};
 
-    const ens  = p.enseignements || {};
-    const hard = ens.hard || [], soft = ens.soft || [];
-    apercu.querySelector('.ap-hard').replaceChildren(...hard.map((t) => el('li', null, t)));
-    apercu.querySelector('.ap-soft').replaceChildren(...soft.map((t) => el('li', null, t)));
-    apercu.querySelector('#ap-hard-bloc').hidden = !hard.length;
-    apercu.querySelector('#ap-soft-bloc').hidden = !soft.length;
-    ap.comp.hidden = !(hard.length || soft.length);
+    ap.tags.replaceChildren(...enLi(tags));
+    ap.tags.hidden = ap.tagsTitre.hidden = !tags.length;
 
-    const paragraphes = Array.isArray(p.description)
+    ap.hard.replaceChildren(...enLi(hard));
+    ap.soft.replaceChildren(...enLi(soft));
+    ap.hardBloc.hidden = !hard.length;
+    ap.softBloc.hidden = !soft.length;
+    ap.comp.hidden = !hard.length && !soft.length;
+    ap.fiche.hidden = !tags.length && !hard.length && !soft.length;
+
+    // la description : un tableau, ou un texte avec des lignes vides entre les paragraphes
+    const morceaux = Array.isArray(p.description)
       ? p.description
       : String(p.description || '').split(/\n\s*\n/);
-    ap.texte.replaceChildren(...paragraphes.map(bloc).filter(Boolean));
-    ap.sousTitre.hidden = !ap.texte.children.length;
+    ap.texte.replaceChildren(...morceaux.map(bloc).filter(Boolean));
+    ap.descTitre.hidden = !ap.texte.children.length;
 
     ap.visuel.hidden = !p.image;
     if (p.image) {
@@ -993,19 +1062,18 @@
     }
   }
 
-  // le contenu de l'aperçu apparaît en fondu
-  function entrer(changement) {
+  // le contenu de l'aperçu arrive en fondu
+  function animerContenu(changement) {
     if (moinsDeMouvement.matches) return;
-    const corps = apercu.querySelector('.ap-corps');
 
     if (changement) {
       // on passe d'un projet à l'autre avec les flèches : fondu rapide
-      [ap.visuel, corps].forEach((n) => {
+      [ap.visuel, ap.corps].forEach((n) => {
         n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
       });
     } else {
       // ouverture : le texte arrive juste après le fond sombre
-      corps.animate(
+      ap.corps.animate(
         [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
         { duration: 280, delay: 80, easing: 'ease-out', fill: 'backwards' }
       );
@@ -1013,40 +1081,60 @@
   }
 
   function ouvrir(i) {
-    const dejaOuvert = apercu.open;   // vrai si on change de projet avec les flèches
+    const changement = apercu.open;   // déjà ouvert = navigation aux flèches
     courant = i;
     remplir(liste[i]);
     modalOuvert = true;
-    desactiver();   // la vague redescend derrière le fond sombre : elle est déjà partie à la fermeture
+    desactiver();   // la vague redescend derrière le fond sombre
     if (!apercu.open) {
       apercu.showModal();
       document.documentElement.classList.add('fige');
     }
     apercu.scrollTop = 0;
     apercu.focus({ preventScroll: true });
-    entrer(dejaOuvert);
+    animerContenu(changement);
   }
 
   ap.image.onerror = () => { ap.visuel.hidden = true; };
   apercu.querySelector('.fermer').addEventListener('click', () => apercu.close());
-  apercu.addEventListener('click', (e) => { if (e.target === apercu) apercu.close(); });
+
+  // Clic sur le fond sombre = fermer. Le clic doit aussi avoir commencé dehors :
+  // une sélection de texte relâchée hors de l'aperçu le fermait par erreur.
+  const horsApercu = (e) => {
+    const r = apercu.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let clicDehors = false;
+  apercu.addEventListener('pointerdown', (e) => { clicDehors = horsApercu(e); });
+  apercu.addEventListener('click', (e) => {
+    if (clicDehors && horsApercu(e)) apercu.close();
+    clicDehors = false;
+  });
+
   apercu.addEventListener('close', () => {
     document.documentElement.classList.remove('fige');
     const b = boutons[courant];
     if (b) {
       b.focus({ preventScroll: true });   // modalOuvert est encore vrai : ce focus n'allume rien
       b.scrollIntoView({ block: 'nearest' });
-      if (!clavier) b.blur();             // à la souris, on ne garde pas de focus sur la carte
+      if (!clavier) b.blur();             // à la souris, pas de cadre de focus sur la carte
     }
     modalOuvert = false;
+
+    // on remet la frise d'aplomb : carte au clavier, ou carte restée sous la souris
+    if (b && aLeFocus(b.parentNode)) activer(b.parentNode);
+    else suivreSouris();
   });
+
   document.addEventListener('keydown', (e) => {
     if (!apercu.open) return;
     if (e.key === 'ArrowRight' && courant < liste.length - 1) ouvrir(courant + 1);
     if (e.key === 'ArrowLeft'  && courant > 0)                ouvrir(courant - 1);
   });
 
-  // chargement des fichiers projet, un par un
+
+  // ---------- chargement des projets, un fichier après l'autre ----------
+
   function charger(n) {
     if (n > NB_MAX_PROJETS) return afficher();
     const avant  = projets.length;
