@@ -26,6 +26,16 @@
     --maille: 24px;
 
     --axe: 3px;
+    --taille-image: 70%;   /* largeur des images dans l'aperçu (85% sur petits écrans) */
+
+    /* mêmes durées et mêmes courbes partout */
+    --t-rapide: .2s;
+    --t-normal: .35s;
+    --t-lente:  .6s;
+    --ease:       cubic-bezier(.2, .7, .2, 1);   /* démarre vite, finit doucement */
+    --ease-inout: cubic-bezier(.45, 0, .2, 1);   /* pour les retours en arrière */
+    --decalage: 10px;                            /* de combien les éléments montent en apparaissant */
+    --vague: var(--t-normal);                    /* durée de la montée de la vague */
   }
 
   * { box-sizing: border-box; }
@@ -97,11 +107,28 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding: var(--respiration) 0;
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
   }
-  .projet.vu { opacity: 1; transform: none; }
+
+  /* apparition au scroll : la carte d'abord, puis la date, puis les skills */
+  .projet .carte,
+  .projet .date,
+  .projet .lateral {
+    opacity: 0;
+    transform: translateY(var(--decalage));
+    transition: opacity var(--t-lente) var(--ease) var(--delai, 0ms),
+                transform var(--t-lente) var(--ease) var(--delai, 0ms);
+  }
+  .projet .date {
+    --delai: 80ms;
+    transition: opacity var(--t-lente) var(--ease) var(--delai),
+                transform var(--t-lente) var(--ease) var(--delai),
+                color var(--t-normal) var(--ease),
+                font-weight var(--t-normal) var(--ease);
+  }
+  .projet .lateral { --delai: 140ms; }
+  .projet.vu .carte,
+  .projet.vu .date,
+  .projet.vu .lateral { opacity: 1; transform: none; }
 
   /* le rond sur l'axe */
   .projet::before {
@@ -113,7 +140,9 @@
     border-radius: 50%;
     background: var(--filet);
     transform: translate(-50%, -50%);
-    transition: background-color .3s ease;
+    opacity: 0;
+    transition: background-color var(--t-normal) var(--ease),
+                opacity var(--t-lente) var(--ease) 80ms;
     z-index: 1;
   }
   /* le trait entre la carte et la date */
@@ -129,15 +158,19 @@
     /* le fondu passe par un masque pour garder une couleur unie */
     -webkit-mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
             mask-image: linear-gradient(var(--sens), #000 calc(100% - 1.6rem), transparent);
-    transition: background-color .3s ease;
+    opacity: 0;
+    transition: background-color var(--t-normal) var(--ease),
+                opacity var(--t-lente) var(--ease) 80ms;
     z-index: 0;
   }
+  .projet.vu::before,
+  .projet.vu::after { opacity: 1; }
   .projet:nth-child(odd)::after  { left: calc(50% - var(--gouttiere)); }
   .projet:nth-child(even)::after { left: calc(50% - var(--gouttiere) + .4rem); }
-  .projet:has(.carte:hover)::before { background: var(--accent); }
-  .projet:has(.carte:hover)::after  { background: var(--accent); }
+  .projet.actif::before { background: var(--accent); }
+  .projet.actif::after  { background: var(--accent); }
   .projet:nth-child(even)::after { --sens: to left; }
-  .projet:has(.carte:hover) .date { color: var(--accent); }
+  .projet.actif .date { color: var(--accent); font-weight: 700; }
 
   .date {
     align-self: start;
@@ -147,9 +180,9 @@
     font-size: .95rem;
     letter-spacing: .1em;
     text-transform: uppercase;
-    color: var(--doux);
+    font-weight: 500;
+    color: rgba(61, 67, 80, .6);   /* même teinte que « Hard skills » et « Mots clefs » au repos */
     font-variant-numeric: tabular-nums;
-    transition: color .3s ease;
   }
 
   .carte {
@@ -178,9 +211,17 @@
     display: block;
     width: 100%; height: 100%;
     object-fit: cover;
-    transition: transform .9s cubic-bezier(.2, .7, .2, 1);
+    transition: opacity var(--t-lente) var(--ease), transform var(--t-lente) var(--ease);
   }
-  .carte:hover .vignette img { transform: scale(1.035); }
+  .projet.actif .vignette img { transform: scale(1.02); }
+  @media (any-hover: hover) {
+    .carte:hover .vignette img { transform: scale(1.02); }
+  }
+
+  /* les images se fondent une fois chargées (le JS ajoute la classe « pret ») */
+  .vignette img, .ap-visuel img, .ap-figure img { opacity: 0; }
+  .vignette img.pret, .ap-visuel img.pret, .ap-figure img.pret { opacity: 1; }
+  .ap-visuel img, .ap-figure img { transition: opacity var(--t-lente) var(--ease); }
 
   .titre {
     display: block;
@@ -189,9 +230,12 @@
     font-size: clamp(1.3rem, 2.2vw, 1.6rem);
     line-height: 1.2;
     letter-spacing: -0.01em;
-    transition: color .3s ease;
+    transition: color var(--t-normal) var(--ease);
   }
-  .carte:hover .titre { color: var(--accent); }
+  .projet.actif .titre { color: var(--accent); }
+  @media (any-hover: hover) {
+    .carte:hover .titre { color: var(--accent); }
+  }
 
   /* une carte à gauche, la suivante à droite */
   .projet:nth-child(odd) .carte  { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
@@ -215,7 +259,7 @@
     .projet:nth-child(even) .lateral { align-items: flex-end; text-align: right; }
     .l-bloc {
       --ecart: 1rem;           /* entre hard skills et soft skills */
-      --ecart-tags: 2rem;      /* entre soft skills et mots clefs */
+      --ecart-tags: 1.5rem;    /* entre soft skills et mots clefs (doit rester > --ecart) */
       display: flex;
       flex-direction: column;
       gap: var(--ecart);
@@ -239,9 +283,10 @@
       color: #3d4350;
       line-height: 1.2;
       opacity: .6;
-      transition: opacity .3s ease, transform .3s ease;
+      transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease);
     }
-    .l-groupe-tags { margin-top: calc(var(--ecart-tags) - var(--ecart)); }
+    /* marge en plus seulement s'il y a un groupe avant : sinon elle décalerait le centrage */
+    .l-groupe + .l-groupe-tags { margin-top: calc(var(--ecart-tags) - var(--ecart)); }
 
     .tags, .l-hard {
       display: flex;
@@ -273,35 +318,62 @@
     }
     .l-hard li, .l-soft {
       opacity: .6;
-      transition: opacity .3s ease, transform .3s ease;
+      transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease);
     }
     .tags li {
       font-size: .68rem; padding: .25rem .7rem;
       opacity: .6;
-      transition: opacity .3s ease, transform .3s ease, box-shadow .3s ease;
+      transition: opacity var(--t-normal) var(--ease), transform var(--t-normal) var(--ease), box-shadow var(--t-normal) var(--ease);
     }
     /* écrans tactiles : pas de survol, donc tout reste visible */
-    @media (hover: none) { .tags li, .l-hard li, .l-soft, .l-titre { opacity: 1; } }
-    /* au survol de la carte (ou au focus clavier), tout se soulève d'un coup */
-    .projet:has(.carte:hover) .l-titre,
-    .projet:has(.carte:focus-visible) .l-titre { opacity: 1; transform: translateY(-2px); }
-    .projet:has(.carte:hover) .tags li,
-    .projet:has(.carte:focus-visible) .tags li {
+    @media (hover: none) {
+      .tags li, .l-hard li, .l-soft, .l-titre { opacity: 1; }
+      .date { color: #3d4350; }   /* les petits titres sont pleins ici : la date suit */
+    }
+    /* projet actif (survol, focus clavier, ou encore actif après un scroll) : tout se soulève d'un coup */
+    .projet.actif .l-titre { opacity: 1; transform: translateY(-2px); }
+    .projet.actif .tags li {
       opacity: 1;
       transform: translateY(-2px);
-      box-shadow: 0 3px 8px -3px rgba(14, 17, 22, .25);
+      box-shadow: 0 2px 6px -4px rgba(14, 17, 22, .22);
     }
-    .projet:has(.carte:hover) .l-hard li,
-    .projet:has(.carte:focus-visible) .l-hard li,
-    .projet:has(.carte:hover) .l-soft,
-    .projet:has(.carte:focus-visible) .l-soft { opacity: 1; transform: translateY(-2px); }
-    /* la date passe en gras */
-    .date { transition: color .3s ease, font-weight .3s ease; }
-    .projet:has(.carte:hover) .date,
-    .projet:has(.carte:focus-visible) .date { font-weight: 700; }
+    .projet.actif .l-hard li,
+    .projet.actif .l-soft { opacity: 1; transform: translateY(-2px); }
     .projet:nth-child(odd)  .lateral { grid-column: 2; grid-row: 1; margin-left: var(--gouttiere); }
     .projet:nth-child(even) .lateral { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
   }
+
+  /* vague verte qui monte du bas de l'écran jusqu'au rond.
+     C'est un vrai élément enfant du <li> (et pas un ::before de .date) :
+     .date a une transform pendant son apparition, ce qui décalait la vague */
+  .vague {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--respiration) + var(--cy, .75rem));   /* part du rond… */
+    width: var(--axe);
+    height: var(--vague-h, 0px);                        /* …et descend jusqu'au bas de l'écran (recalculé en JS à chaque scroll) */
+    background: var(--accent);
+    transform: translateX(-50%) scaleY(0);
+    transform-origin: bottom;
+    will-change: transform;
+    transition: transform var(--t-lente) var(--ease-inout);   /* redescente */
+    pointer-events: none;
+    z-index: 0;
+  }
+  .projet.actif .vague {
+    transform: translateX(-50%) scaleY(1);
+    transition-duration: var(--vague);                       /* montée */
+    transition-timing-function: var(--ease);
+  }
+
+  /* le rond, le trait et le reste n'attendent la vague qu'à l'activation */
+  .projet.actif::before,
+  .projet.actif::after,
+  .projet.actif .date,
+  .projet.actif .l-titre,
+  .projet.actif .tags li,
+  .projet.actif .l-hard li,
+  .projet.actif .l-soft { transition-delay: calc(var(--vague) * .6); }
 
   .vide {
     padding: 3rem 0;
@@ -323,8 +395,8 @@
     box-shadow: 0 40px 90px -30px rgba(14, 17, 22, .45);
   }
   .apercu:focus { outline: none; }
-  .apercu[open] { animation: entree .35s cubic-bezier(.2, .7, .2, 1); }
-  .apercu::backdrop { background: rgba(14, 17, 22, .62); animation: fondu .35s ease; }
+  .apercu[open] { animation: entree var(--t-normal) var(--ease); }
+  .apercu::backdrop { background: rgba(14, 17, 22, .62); animation: fondu var(--t-normal) var(--ease); }
   @keyframes entree { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes fondu  { from { opacity: 0; } to { opacity: 1; } }
 
@@ -341,7 +413,7 @@
     background: var(--fond);
     color: var(--encre);
     cursor: pointer;
-    transition: color .2s, border-color .2s;
+    transition: color var(--t-rapide) var(--ease), border-color var(--t-rapide) var(--ease);
   }
   .fermer:hover { color: var(--accent); border-color: var(--accent); }
   .fermer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -364,7 +436,7 @@
     color: var(--doux);
   }
   .apercu h2 {
-    margin: .5rem 0 1.25rem;
+    margin: .5rem 0 2.8rem;
     text-align: center;
     font-family: var(--serif);
     font-weight: 400;
@@ -377,7 +449,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: .45rem;
-    margin: 0 0 2rem;
+    margin: 0 0 1.7rem;
     padding: 0;
     list-style: none;
   }
@@ -403,9 +475,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 1.5rem 0;
-    margin: 0 0 2rem;
-    padding: 1.5rem 0 0;
-    border-top: 1px solid var(--filet);
+    margin: 0 0 3rem;
   }
   .ap-rubrique { flex: 1 1 16rem; padding: 0 1.25rem; text-align: center; }
   .ap-rubrique + .ap-rubrique { border-left: 1px solid var(--filet); }
@@ -451,10 +521,22 @@
   }
   @media (max-width: 640px) {
     .ap-rubrique { padding: 0; }
-    .ap-rubrique + .ap-rubrique { border-left: 0; padding-top: 1.5rem; border-top: 1px solid var(--filet); }
+    .ap-rubrique + .ap-rubrique { border-left: 0; }
   }
   /* le « … » quand des mots clefs sont masqués */
   .tags li.plus { background: var(--filet); color: var(--doux); letter-spacing: .1em; }
+  /* petits titres : « Mots clefs » avant les tags, « Description du projet » avant le texte */
+  .ap-sous-titre {
+    margin: 0 0 .6rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #3d4350;
+  }
+  .ap-tags-titre { margin-bottom: .8rem; }
   .ap-texte p {
     max-width: 62ch;
     margin: 0 auto 1rem;
@@ -472,7 +554,7 @@
   }
   .ap-figure img {
     display: block;
-    width: 100%;
+    width: var(--taille-image);
     max-width: 100%;
     height: auto;
     margin: 0 auto;
@@ -497,12 +579,13 @@
 
   /* Petits écrans */
   @media (max-width: 780px) {
-    :root { --gouttiere: 1.5rem; }
+    :root { --gouttiere: 1.5rem; --taille-image: 85%; }
     .frise { padding-left: 1.25rem; padding-right: 1.25rem; }
     .frise::before { left: calc(1.25rem + 5px); }
 
     .projet { display: block; padding-left: 2.25rem; --cy: calc(.75rem + 2px); }  /* --cy : milieu du texte de la date */
     .projet::before { left: 5px; }
+    .vague { left: 5px; }
     .projet:nth-child(odd)::after,
     .projet:nth-child(even)::after { left: 5px; right: auto; width: calc(2.25rem - 5px - .4rem); }
     .projet::after {
@@ -516,14 +599,30 @@
     .projet .carte,
     .projet:nth-child(odd) .carte,
     .projet:nth-child(even) .carte { margin: 0; }
+
+    /* l'aperçu prend tout l'écran et remonte depuis le bas */
+    .apercu {
+      width: 100vw;
+      max-width: none;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+    }
+    .apercu[open] { animation: monte .4s var(--ease); }
+    @keyframes monte { from { transform: translateY(100%); } to { transform: none; } }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .projet { opacity: 1; transform: none; transition: none; }
+    .projet .carte, .projet .date, .projet .lateral,
+    .projet::before, .projet::after { opacity: 1; transform: none; transition: none; }
+    .ap-visuel img, .ap-figure img { transition: none; }
     .tags li, .l-hard li, .l-soft, .l-titre { transition: none; transform: none !important; }
     .date { transition: none; }
     .vignette img, .titre { transition: none; }
     .apercu[open], .apercu::backdrop { animation: none; }
+    .vague { transition: none; }
+    .projet *, .projet::before, .projet::after { transition-delay: 0s !important; }
   }
 </style>
 
@@ -551,11 +650,13 @@
   <div class="ap-corps">
     <p class="ap-meta"></p>
     <h2 id="ap-titre"></h2>
+    <h3 class="ap-sous-titre ap-tags-titre">Mots clefs</h3>
     <ul class="ap-tags"></ul>
     <div class="ap-competences" hidden>
       <section class="ap-rubrique" id="ap-hard-bloc"><h3>Hard skills</h3><ul class="ap-hard"></ul></section>
       <section class="ap-rubrique" id="ap-soft-bloc"><h3>Soft skills</h3><ul class="ap-soft"></ul></section>
     </div>
+    <h3 class="ap-sous-titre">Description du projet</h3>
     <div class="ap-texte"></div>
   </div>
 </dialog>
@@ -581,7 +682,9 @@
     meta:   apercu.querySelector('.ap-meta'),
     titre:  apercu.querySelector('h2'),
     tags:   apercu.querySelector('.ap-tags'),
+    tagsTitre: apercu.querySelector('.ap-tags-titre'),
     texte:  apercu.querySelector('.ap-texte'),
+    sousTitre: apercu.querySelector('.ap-sous-titre'),
     comp:   apercu.querySelector('.ap-competences'),
   };
 
@@ -590,6 +693,13 @@
   let courant = -1;
 
   // petits outils
+  // fondu d'une image quand elle est chargée
+  const fondu = (img) => {
+    if (img.complete && img.naturalWidth) img.classList.add('pret');
+    else img.addEventListener('load', () => img.classList.add('pret'), { once: true });
+  };
+  const moinsDeMouvement = matchMedia('(prefers-reduced-motion: reduce)');
+
   const el = (tag, classe, texte) => {
     const n = document.createElement(tag);
     if (classe) n.className = classe;
@@ -621,6 +731,94 @@
       }, { rootMargin: '0px 0px -6% 0px' })
     : null;
 
+  // projet « actif » : reste allumé pendant le scroll
+  let projetActif = null;
+  let dernierScroll = 0;
+  let rafVague = 0;
+  let modalOuvert = false;   // true tant que l'aperçu est ouvert : la frise ne doit alors pas changer d'état
+  let clavier = false;       // true si la dernière interaction était au clavier
+  let souris = null;         // dernière position réelle de la souris
+  let minuteurVide = 0;      // extinction différée quand le curseur est sur du vide après un scroll
+  document.addEventListener('keydown', () => { clavier = true; }, true);
+  document.addEventListener('pointerdown', () => { clavier = false; }, true);
+  const defilementRecent = () => performance.now() - dernierScroll < 250;
+
+  // hauteur de la vague : du rond jusqu'au bas de l'écran.
+  // Le rond ne bouge que si on redimensionne la fenêtre, donc on le mesure une fois seulement.
+  let rondActif = 0;
+  let vagueH = -1;
+  function mesurerRond(li) {
+    rondActif = parseFloat(getComputedStyle(li, '::before').top);
+  }
+  function mesurerVague(li) {
+    const h = Math.max(0, Math.round(innerHeight - li.getBoundingClientRect().top - rondActif));
+    if (h === vagueH) return;   // même valeur qu'avant, rien à faire
+    vagueH = h;
+    li.style.setProperty('--vague-h', h + 'px');
+  }
+  function activer(li) {
+    clearTimeout(minuteurVide); minuteurVide = 0;
+    if (modalOuvert || projetActif === li) return;
+    desactiver();
+    projetActif = li;
+    mesurerRond(li);
+    vagueH = -1;
+    mesurerVague(li);
+    li.classList.add('actif');
+  }
+  function desactiver(li) {
+    if (!projetActif || (li && li !== projetActif)) return;
+    projetActif.classList.remove('actif');
+    projetActif = null;
+  }
+
+  // la vague suit le scroll : elle descend toujours jusqu'au bas de l'écran
+  // et le projet allumé est toujours celui qui se trouve sous le curseur.
+  // Si le curseur passe sur du vide (entre deux cartes), on n'éteint qu'une fois le scroll
+  // terminé : sinon la vague redescendait puis remontait quand la même carte revenait sous le curseur.
+  function suivreSouris() {
+    if (!souris || modalOuvert) return;
+    const n = document.elementFromPoint(souris.x, souris.y);
+    const carte = n && n.closest('.carte');
+    clearTimeout(minuteurVide); minuteurVide = 0;
+    if (carte) {
+      if (carte.parentNode !== projetActif) activer(carte.parentNode);
+    } else if (projetActif) {
+      minuteurVide = setTimeout(() => {
+        minuteurVide = 0;
+        if (!modalOuvert) desactiver();
+      }, 150);
+    }
+  }
+  addEventListener('scroll', () => {
+    dernierScroll = performance.now();
+    if (rafVague) return;
+    rafVague = requestAnimationFrame(() => {
+      rafVague = 0;
+      if (projetActif) mesurerVague(projetActif);
+      suivreSouris();
+    });
+  }, { passive: true });
+  addEventListener('resize', () => {
+    if (!projetActif) return;
+    mesurerRond(projetActif);
+    mesurerVague(projetActif);
+  });
+
+  // un vrai mouvement de souris hors des cartes éteint la frise, même pendant un scroll.
+  // (les événements synthétiques générés par le scroll ont un déplacement nul : on les ignore)
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') souris = { x: e.clientX, y: e.clientY };
+    if (!projetActif || modalOuvert || e.pointerType !== 'mouse') return;
+    if (!e.movementX && !e.movementY) return;
+    if (e.target.closest && e.target.closest('.carte')) return;
+    if (projetActif.querySelector('.carte').matches(':focus-visible')) return;
+    desactiver();
+  });
+  document.documentElement.addEventListener('pointerleave', () => {
+    if (!defilementRecent() && !modalOuvert) desactiver();
+  });
+
   // construction de la frise
   function creer(p, i) {
     const li = el('li', 'projet');
@@ -640,11 +838,26 @@
       img.decoding = 'async';
       img.onerror = () => img.remove();
       vignette.append(img);
+      fondu(img);
     }
     bouton.append(vignette, el('span', 'titre', p.titre));
     bouton.addEventListener('click', () => ouvrir(i));
 
-    li.append(date, bouton);
+    // la souris et le stylet allument la frise, pas un simple toucher
+    bouton.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') activer(li); });
+    bouton.addEventListener('focus', () => { if (bouton.matches(':focus-visible')) activer(li); });
+    bouton.addEventListener('pointerleave', () => {
+      // pendant un scroll, la carte glisse sous le curseur : on garde l'état
+      if (!defilementRecent() && !modalOuvert && !bouton.matches(':focus-visible')) desactiver(li);
+    });
+    bouton.addEventListener('blur', () => { if (!modalOuvert && !bouton.matches(':hover')) desactiver(li); });
+
+    // la vague est un élément à part : elle ne doit pas être dans .date,
+    // qui est translatée pendant son apparition
+    const vague = el('span', 'vague');
+    vague.setAttribute('aria-hidden', 'true');
+
+    li.append(date, bouton, vague);
     const ens  = p.enseignements || {};
     const hard = ens.hard || [], soft = ens.soft || [], tags = p.tags || [];
 
@@ -685,6 +898,7 @@
       .filter((p) => p && p.titre)
       .sort((a, b) => sens * (horodate(a.date) - horodate(b.date)));
     boutons = [];
+    projetActif = null;
 
     if (!liste.length) {
       frise.replaceChildren(el('li', 'vide', 'Aucun projet trouvé dans le dossier « projects ».'));
@@ -740,10 +954,8 @@
     img.loading = 'lazy';
     img.decoding = 'async';
     img.onerror = () => fig.remove();
-    if (b.taille != null) {
-      img.style.width = typeof b.taille === 'number' ? `${b.taille}%` : b.taille;
-    }
     fig.append(img);
+    fondu(img);
     if (b.legende) fig.append(el('figcaption', null, b.legende));
     return fig;
   }
@@ -756,6 +968,7 @@
     const tags = p.tags || [];
     ap.tags.replaceChildren(...tags.map((t) => el('li', null, t)));
     ap.tags.hidden = !tags.length;
+    ap.tagsTitre.hidden = !tags.length;
 
     const ens  = p.enseignements || {};
     const hard = ens.hard || [], soft = ens.soft || [];
@@ -769,20 +982,49 @@
       ? p.description
       : String(p.description || '').split(/\n\s*\n/);
     ap.texte.replaceChildren(...paragraphes.map(bloc).filter(Boolean));
+    ap.sousTitre.hidden = !ap.texte.children.length;
 
     ap.visuel.hidden = !p.image;
-    if (p.image) { ap.image.src = p.image; ap.image.alt = p.titre; }
+    if (p.image) {
+      ap.image.classList.remove('pret');
+      ap.image.src = p.image;
+      ap.image.alt = p.titre;
+      fondu(ap.image);
+    }
+  }
+
+  // le contenu de l'aperçu apparaît en fondu
+  function entrer(changement) {
+    if (moinsDeMouvement.matches) return;
+    const corps = apercu.querySelector('.ap-corps');
+
+    if (changement) {
+      // on passe d'un projet à l'autre avec les flèches : fondu rapide
+      [ap.visuel, corps].forEach((n) => {
+        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+      });
+    } else {
+      // ouverture : le texte arrive juste après le fond sombre
+      corps.animate(
+        [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 280, delay: 80, easing: 'ease-out', fill: 'backwards' }
+      );
+    }
   }
 
   function ouvrir(i) {
+    const dejaOuvert = apercu.open;   // vrai si on change de projet avec les flèches
     courant = i;
     remplir(liste[i]);
+    modalOuvert = true;
+    desactiver();   // la vague redescend derrière le fond sombre : elle est déjà partie à la fermeture
     if (!apercu.open) {
       apercu.showModal();
       document.documentElement.classList.add('fige');
     }
     apercu.scrollTop = 0;
     apercu.focus({ preventScroll: true });
+    entrer(dejaOuvert);
   }
 
   ap.image.onerror = () => { ap.visuel.hidden = true; };
@@ -791,7 +1033,12 @@
   apercu.addEventListener('close', () => {
     document.documentElement.classList.remove('fige');
     const b = boutons[courant];
-    if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); }
+    if (b) {
+      b.focus({ preventScroll: true });   // modalOuvert est encore vrai : ce focus n'allume rien
+      b.scrollIntoView({ block: 'nearest' });
+      if (!clavier) b.blur();             // à la souris, on ne garde pas de focus sur la carte
+    }
+    modalOuvert = false;
   });
   document.addEventListener('keydown', (e) => {
     if (!apercu.open) return;
