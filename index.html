@@ -686,6 +686,7 @@
     box-shadow: 0 40px 90px -30px rgba(14, 17, 22, .45);
   }
   .apercu:focus { outline: none; }
+  .apercu { touch-action: pan-y; overscroll-behavior-x: contain; }   /* le glissement horizontal est pour nous, pas pour « retour » du navigateur */
   .apercu[open] { animation: entree var(--t-normal) var(--ease); }
   .apercu::backdrop { background: rgba(14, 17, 22, .62); animation: fondu var(--t-normal) var(--ease); }
   @keyframes entree { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -966,6 +967,7 @@
       width: calc(var(--t) + (100% - var(--t)) * .83);
     }
 
+    .entete { padding-top: clamp(1.5rem, 5vh, 2.5rem); }   /* moins d'espace au-dessus sur téléphone */
     .entete-intro { font-size: 1rem; }
     .entete-role { font-size: .7rem; letter-spacing: .1em; }   /* tient sur une ligne */
     .ap-texte p { text-align: left; }   /* justifié sur une colonne étroite, ça fait des trous */
@@ -1624,6 +1626,26 @@
   }
 
   ap.image.onerror = () => { ap.visuel.hidden = true; };
+
+  // Glisser le doigt sur l'aperçu : vers la gauche = projet suivant, vers la droite = précédent
+  // (comme les flèches du clavier, avec la même animation).
+  let depart = null;
+  apercu.addEventListener('touchstart', (e) => {
+    const ok = e.touches.length === 1 && !e.target.closest('.fermer');
+    depart = ok ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+  }, { passive: true });
+  apercu.addEventListener('touchcancel', () => { depart = null; }, { passive: true });
+  apercu.addEventListener('touchend', (e) => {
+    if (!depart || finFermeture) return;
+    const dx = e.changedTouches[0].clientX - depart.x;
+    const dy = e.changedTouches[0].clientY - depart.y;
+    const duree = Date.now() - depart.t;
+    depart = null;
+    if (Math.abs(dx) < 50) return;                      // trop court
+    if (Math.abs(dx) < Math.abs(dy) * 1.5) return;      // plutôt vertical : c'est un défilement
+    if (duree > 600 && Math.abs(dx) < 120) return;      // lent et court : pas un vrai geste
+    naviguer(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   // Fermeture animée : on joue l'animation de sortie (.ferme), puis on ferme le <dialog>.
   let finFermeture = null;
