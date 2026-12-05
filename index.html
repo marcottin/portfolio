@@ -4,8 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio</title>
-<meta name="description" content="Portfolio de Marceau COTTIN, étudiant ingénieur interessé par la mécatronique et les énergies.">
+<meta name="description" content="Portfolio de Marceau COTTIN, étudiant ingénieur intéressé par la mécatronique et les énergies.">
+<meta name="theme-color" content="#fbfbfc">
 
+<!-- aperçu quand le lien est partagé (LinkedIn, messageries…) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Marceau COTTIN · Portfolio">
+<meta property="og:description" content="Étudiant ingénieur passionné par la mécatronique et les énergies.">
+
+<!-- favicon : « MC » dessiné au trait, le C se termine par un rond comme sur la frise -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233a8a6c'/%3E%3Cstop offset='1' stop-color='%231d5240'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg transform='translate(1.5 0)'%3E%3Cg fill='none' stroke='%23fbfbfc' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 42V21l7.5 12L25 21v21'/%3E%3Cpath d='M49.4 23.6A10.5 10.5 0 1 0 49.4 38.4'/%3E%3C/g%3E%3Ccircle cx='49.4' cy='38.4' r='3.6' fill='%23a8dcc0'/%3E%3C/g%3E%3C/svg%3E">
+
+<!-- IBM Plex : une famille dessinée pour l'ingénierie, en version serif, sans et mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300;1,400&display=swap">
 
 <style>
   :root {
@@ -15,18 +29,20 @@
     --filet:  #d3d7de;
     --accent: #2b6e55;
 
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-    --sans:  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono:  ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+    --serif: "IBM Plex Serif", Georgia, serif;
+    --sans:  "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono:  "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
     --gouttiere: 3rem;        /* espace entre l'axe et les cartes */
     --respiration: 2.25rem;   /* espace au-dessus et en dessous de chaque projet */
-    --grille-fine:  rgba(43, 110, 85, .07);
-    --grille-nette: rgba(43, 110, 85, .13);
+    --grille-fine:  rgba(43, 110, 85, .045);
+    --grille-nette: rgba(43, 110, 85, .09);
     --maille: 24px;
 
     --axe: 3px;
-    --taille-image: 70%;      /* largeur des images dans l'aperçu (85% sur téléphone) */
+    --saturation-repos: .08;   /* couleurs des images au repos (0 = gris, 1 = normal) */
+    --saturation-tags:  .4;    /* tags et hard skills au repos : moins désaturés que les images */
+    --taille-image: 70%;      /* largeur par défaut des images de la description (plus grande sur téléphone) */
 
     /* mêmes durées et mêmes courbes partout */
     --t-rapide: .2s;
@@ -34,6 +50,7 @@
     --t-lente:  .6s;
     --ease:       cubic-bezier(.2, .7, .2, 1);   /* part vite, finit en douceur */
     --ease-inout: cubic-bezier(.45, 0, .2, 1);   /* pour les retours */
+    --ease-sortie: cubic-bezier(.4, 0, 1, 1);    /* pour ce qui s'en va : démarre doucement, part vite */
     --decalage: 10px;         /* de combien les éléments montent en apparaissant */
     --vague: var(--t-normal); /* durée de la montée de la vague */
   }
@@ -45,8 +62,25 @@
   html.fige { overflow: hidden; }
 
   body {
+    position: relative;   /* le quadrillage (body::before) couvre toute la page */
+    min-height: 100vh;
     margin: 0;
-    background-color: var(--fond);
+    /* une lueur verte très légère en haut de page */
+    background: radial-gradient(70% 45% at 50% 0%, rgba(43, 110, 85, .07), transparent 70%) no-repeat, var(--fond);
+    color: var(--encre);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Le quadrillage, sur un calque qui défile avec la page : pâle, un peu flou,
+     et qui s'efface vers les bords gauche et droit. */
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       linear-gradient(var(--grille-nette) 1px, transparent 1px),
       linear-gradient(90deg, var(--grille-nette) 1px, transparent 1px),
@@ -58,10 +92,23 @@
       var(--maille) var(--maille),
       var(--maille) var(--maille);
     background-position: center top;
-    color: var(--encre);
-    font-family: var(--sans);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
+    filter: blur(.5px);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  }
+
+  ::selection { background: #cfe3d8; color: var(--encre); }
+
+  h1, h2, .titre { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* lisible par les lecteurs d'écran, invisible à l'œil */
+  .lecteur-ecran {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* ---------- En-tête ---------- */
@@ -69,28 +116,101 @@
     padding: clamp(4rem, 14vh, 9rem) 1.5rem 0;
     text-align: center;
   }
+  .entete-role {
+    margin: 0 0 1.1rem;
+    font-family: var(--mono);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
   .entete h1 {
     margin: 0;
     font-family: var(--serif);
-    font-weight: 400;
+    font-weight: 300;
     font-size: clamp(2.6rem, 7vw, 5rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
   }
-  .entete p {
+  .entete-intro {
     max-width: 33rem;
     margin: 1.5rem auto 0;
     color: var(--doux);
     font-size: 1.0625rem;
   }
 
+  /* boutons de contact (LinkedIn en haut ; e-mail et téléphone en bas) */
+  .liens {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+    margin-top: 2rem;
+  }
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    height: 2.6rem;
+    white-space: nowrap;
+    padding: 0 1.1rem;
+    border: 1px solid var(--encre);
+    border-radius: 6px;
+    background: var(--fond);
+    color: var(--encre);
+    font-family: var(--sans);
+    font-size: .9rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--t-rapide) var(--ease),
+                border-color var(--t-rapide) var(--ease),
+                color var(--t-rapide) var(--ease),
+                transform var(--t-rapide) var(--ease);
+  }
+  .bouton svg { flex: none; width: 16px; height: 16px; }
+  .bouton:hover { border-color: var(--accent); color: var(--accent); }
+  .bouton:active { transform: translateY(1px); }
+  .bouton:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* e-mail / téléphone : le lien et le petit bouton « copier » collés l'un à l'autre */
+  .duo { display: inline-flex; }
+  .duo .bouton:first-child { border-radius: 6px 0 0 6px; }
+  .duo .copier {
+    width: 2.6rem;
+    padding: 0;
+    justify-content: center;
+    margin-left: -1px;
+    border-radius: 0 6px 6px 0;
+  }
+  .copier .ok { display: none; }
+  .copier.copie .ok { display: block; }
+  .copier.copie .copie-icone { display: none; }
+  .copier.copie { color: var(--accent); border-color: var(--accent); }
+  .duo .bouton:hover { position: relative; z-index: 1; }   /* la bordure verte passe devant la voisine */
+
   /* ---------- Frise ---------- */
   .frise {
     position: relative;
     max-width: 1040px;
-    margin: clamp(3rem, 8vh, 5rem) auto 0;
-    padding: 0 1.5rem clamp(5rem, 14vh, 9rem);
+    /* la marge du bas sépare la frise du pied de page : l'axe et la vague s'arrêtent avant */
+    margin: clamp(1.5rem, 4vh, 2.5rem) auto clamp(3rem, 8vh, 5rem);
+    --frise-bas: clamp(2rem, 6vh, 3.5rem);   /* ce qui reste sous le dernier projet */
+    padding: 0 1.5rem var(--frise-bas);
     list-style: none;
+    /* petit fondu en bas : l'axe et la vague s'éteignent doucement */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
+    /* masque plus large que la frise, sinon il coupe l'ombre du projet majeur */
+    -webkit-mask-size: calc(100% + 8rem) 100%;
+            mask-size: calc(100% + 8rem) 100%;
+    -webkit-mask-position: center;
+            mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+    -webkit-mask-clip: no-clip;
+            mask-clip: no-clip;
   }
   /* l'axe */
   .frise::before {
@@ -123,7 +243,7 @@
     transition: opacity var(--t-lente) var(--ease) var(--delai),
                 transform var(--t-lente) var(--ease) var(--delai),
                 color var(--t-normal) var(--ease),
-                font-weight var(--t-normal) var(--ease);
+                text-shadow var(--t-normal) var(--ease);
   }
   .projet .lateral { --delai: 140ms; }
   .projet.vu .carte,
@@ -142,8 +262,10 @@
     transform: translate(-50%, -50%);
     opacity: 0;
     transition: background-color var(--t-normal) var(--ease),
+                border-color var(--t-normal) var(--ease),
+                box-shadow var(--t-normal) var(--ease),
                 opacity var(--t-lente) var(--ease) 80ms;
-    z-index: 1;
+    z-index: 2;   /* au-dessus de la vague */
   }
   /* le trait entre la carte et la date */
   .projet::after {
@@ -169,7 +291,9 @@
   .projet:nth-child(even)::after { left: calc(50% - var(--gouttiere) + .4rem); --sens: to left; }
   .projet.actif::before,
   .projet.actif::after { background: var(--accent); }
-  .projet.actif .date { color: var(--accent); font-weight: 700; }
+  /* la date passe en gras avec une ombre d'un demi-pixel : ça se fond en douceur
+     avec la couleur, alors que font-weight saute d'un coup */
+  .projet.actif .date { color: var(--accent); text-shadow: .5px 0 0 currentColor; }
 
   .date {
     display: block;   /* <time> est inline par défaut : sur téléphone, sa marge et son animation étaient ignorées */
@@ -182,6 +306,7 @@
     text-transform: uppercase;
     font-weight: 500;
     color: rgba(61, 67, 80, .6);   /* même gris que « Hard skills » et « Mots clefs » au repos */
+    text-shadow: 0 0 0 transparent;
     font-variant-numeric: tabular-nums;
   }
 
@@ -201,6 +326,7 @@
   .carte:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 
   .vignette {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 10;
     overflow: hidden;
@@ -211,8 +337,19 @@
     display: block;
     width: 100%; height: 100%;
     object-fit: cover;
-    transition: opacity var(--t-lente) var(--ease), transform var(--t-lente) var(--ease);
+    filter: saturate(var(--saturation-repos)) brightness(1.05);
+    transition: opacity var(--t-lente) var(--ease),
+                transform var(--t-lente) var(--ease),
+                filter var(--t-lente) var(--ease);
   }
+
+  /* Au repos, les couleurs sont adoucies pour que les photos s'accordent
+     entre elles (ça marche aussi avec les GIF). Couleurs franches sous la souris,
+     au centre de l'écran, et pour les projets vedettes. */
+  .projet.actif .vignette img,
+  .projet.en-vue .vignette img,
+  .projet.vedette .vignette img { filter: none; }
+
   .projet.actif .vignette img { transform: scale(1.02); }
   @media (any-hover: hover) {
     .carte:hover .vignette img { transform: scale(1.02); }
@@ -222,6 +359,38 @@
   .vignette img, .ap-visuel img, .ap-figure img { opacity: 0; }
   .vignette img.pret, .ap-visuel img.pret, .ap-figure img.pret { opacity: 1; }
   .ap-visuel img, .ap-figure img { transition: opacity var(--t-lente) var(--ease); }
+
+  /* En attendant : un reflet qui passe et « Chargement… ».
+     Il apparaît avec un léger retard, pour ne pas clignoter sur les images déjà en cache. */
+  .vignette.chargement::after,
+  .ap-visuel.chargement::after,
+  .ap-figure.chargement::before {
+    content: "Chargement…";
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--doux);
+    background-color: #e7e9ee;
+    background-image: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: reflet 1.4s linear infinite, apparait .3s ease .2s backwards;
+  }
+  .vignette.chargement::after,
+  .ap-visuel.chargement::after { position: absolute; inset: 0; z-index: 1; }
+  /* pour les figures, on réserve une place au format 16/10 tant que l'image n'est pas là */
+  .ap-figure { position: relative; }
+  .ap-figure.chargement::before {
+    width: var(--taille, var(--taille-image));
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    margin: 0 auto;
+  }
+  .ap-figure.chargement img { position: absolute; top: 0; left: 0; }
+  @keyframes reflet   { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+  @keyframes apparait { from { opacity: 0; } }
 
   .titre {
     display: block;
@@ -236,6 +405,92 @@
   @media (any-hover: hover) {
     .carte:hover .titre { color: var(--accent); }
   }
+
+  /* Projet majeur (vedette: true) : tout le projet (image, date, skills, tags)
+     est posé sur un panneau teinté qui recouvre l'axe gris. Dans le panneau,
+     l'axe continue en vert pâle : c'est un tronçon de la frise mis en lumière.
+     Image toujours en couleur, étiquette sur l'image, date et rond en vert. */
+  .cadre {
+    position: absolute;
+    z-index: 0;    /* au-dessus de l'axe gris, sous le contenu (voir plus bas) */
+    inset: calc(var(--respiration) - 1.5rem) -1.5rem;
+    border: 1px solid #cfdcd4;
+    border-radius: 14px;
+    background: #f3f7f4;
+    opacity: 0;
+    transition: opacity var(--t-lente) var(--ease),
+                border-color var(--t-normal) var(--ease),
+                box-shadow var(--t-normal) var(--ease);
+    pointer-events: none;
+  }
+  /* l'axe à l'intérieur du panneau */
+  .cadre::before {
+    content: "";
+    position: absolute;
+    top: -1px; bottom: -1px; left: 50%;
+    width: var(--axe);
+    background: #c9d9cf;
+    transform: translateX(-50%);
+  }
+  .projet.vu .cadre { opacity: 1; }
+  /* Si le projet majeur ouvre ou ferme la frise, son axe s'efface
+     comme l'axe gris aux deux bouts de la frise. */
+  .projet:first-child .cadre::before {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4rem);
+            mask-image: linear-gradient(to bottom, transparent, #000 4rem);
+  }
+  .projet:last-child .cadre::before {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
+  }
+  .projet:first-child:last-child .cadre::before {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 4rem, #000 calc(100% - 6rem), transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 4rem, #000 calc(100% - 6rem), transparent);
+  }
+  .projet.actif .cadre {
+    border-color: #a9c4b5;
+    box-shadow: 8px 10px 20px -2px rgba(31, 90, 66, .3);   /* ombre en bas et à droite */
+  }
+  /* le contenu passe devant le panneau */
+  .vedette .carte,
+  .vedette .date,
+  .vedette .lateral { position: relative; z-index: 1; }
+  .vedette .vignette { border-color: #c3d4ca; border-radius: 6px; }
+  .projet.vedette::after { background: #c9d9cf; }
+  .projet.vedette.actif::after { background: var(--accent); }
+  .vedette .titre { font-size: clamp(1.45rem, 2.6vw, 1.85rem); }
+  .majeur {
+    position: absolute;
+    top: 0; left: 1.25rem;   /* posée sur le bord haut du panneau, toujours à gauche */
+    transform: translateY(-50%);
+    padding: .3rem .6rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .projet.vedette .date { color: var(--accent); }
+  /* rond du projet majeur : cerclé de vert adouci, plein au survol */
+  .projet.vedette::before {
+    width: 14px; height: 14px;
+    border: 2px solid #8db2a0;
+    background: var(--fond);
+  }
+  .projet.vedette.actif::before {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* ronds des projets plus anciens traversés par la vague (le JS calcule le délai
+     pour que chacun se colore pile quand la vague passe, à la montée comme à la descente) */
+  .projet.traverse::before { background: var(--accent); border-color: var(--accent); }
+  .projet.traverse::before,
+  .projet.retrait::before { transition-delay: var(--delai-rond, 0ms); }
 
   /* une carte à gauche, la suivante à droite */
   .projet:nth-child(odd) .carte  { grid-column: 1; grid-row: 1; margin-right: var(--gouttiere); }
@@ -321,6 +576,17 @@
     /* « .lateral » devant, sinon la règle commune des pastilles (plus bas) écrase la taille */
     .lateral .tags li { padding: .25rem .7rem; font-size: .68rem; }
 
+    /* tags et hard skills désaturés au repos, mais moins que les images ;
+       couleurs franches en même temps que le reste de la colonne */
+    .lateral .tags,
+    .lateral .l-hard {
+      filter: saturate(var(--saturation-tags));
+      transition: filter var(--t-normal) var(--ease);
+    }
+    .projet.actif .lateral .tags, .projet.actif .lateral .l-hard,
+    .projet.en-vue .lateral .tags, .projet.en-vue .lateral .l-hard,
+    .projet.vedette .lateral .tags, .projet.vedette .lateral .l-hard { filter: none; }
+
     /* au repos tout est un peu effacé */
     .l-titre, .l-hard li, .l-soft, .lateral .tags li {
       opacity: .6;
@@ -345,22 +611,26 @@
     }
   }
 
-  /* La vague verte qui monte du bas de l'écran jusqu'au rond.
-     C'est un <span> à part dans le <li> : en ::before de .date,
-     elle était décalée par la translation d'apparition de la date. */
+  /* La vague verte, du rond jusqu'au bas de l'écran (ou de la frise).
+     C'est un <span> à part : en ::before de .date, elle suivait la translation
+     d'apparition de la date et se retrouvait décalée. */
   .vague {
     position: absolute;
     left: 50%;
     top: calc(var(--respiration) + var(--cy, .75rem));   /* part du rond */
     width: var(--axe);
-    height: var(--vague-h, 0px);                        /* jusqu'au bas de l'écran, calculé en JS */
+    height: var(--vague-h, 0px);                        /* calculée en JS (mesurerVague) */
     background: var(--accent);
     transform: translateX(-50%) scaleY(0);
     transform-origin: bottom;
+    /* même fondu que l'axe gris (ses 6 derniers rem) quand la vague arrive au bout de la frise ;
+       --vague-fondu vaut 0 quand elle s'arrête au bas de l'écran, et 6rem sinon (voir mesurerVague) */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--vague-fondu, 0px)), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - var(--vague-fondu, 0px)), transparent);
     will-change: transform;
     transition: transform var(--t-lente) var(--ease-inout);   /* redescente */
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;   /* au-dessus des panneaux des projets majeurs (sinon celui du dessous la cache) */
   }
   .projet.actif .vague {
     transform: translateX(-50%) scaleY(1);
@@ -368,14 +638,11 @@
     transition-timing-function: var(--ease);
   }
 
-  /* le rond, le trait et la colonne attendent la vague, mais seulement à l'allumage */
+  /* le rond, le trait et la date attendent la vague, mais seulement à l'allumage ;
+     le reste (image, titre, skills, tags) réagit tout de suite */
   .projet.actif::before,
   .projet.actif::after,
-  .projet.actif .date,
-  .projet.actif .l-titre,
-  .projet.actif .tags li,
-  .projet.actif .l-hard li,
-  .projet.actif .l-soft { transition-delay: calc(var(--vague) * .6); }
+  .projet.actif .date { transition-delay: calc(var(--vague) * .6); }
 
   .vide {
     padding: 3rem 0;
@@ -384,13 +651,35 @@
     font-size: .95rem;
   }
 
+  /* ---------- Pied de page ---------- */
+  .pied {
+    padding: 0 1.5rem 3rem;
+    text-align: center;
+  }
+  .pied h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: -0.01em;
+  }
+  .pied .liens { margin-top: 1.25rem; }
+  .pied-credit {
+    margin: 3rem 0 0;
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--doux);
+  }
+
   /* ---------- Aperçu détaillé ---------- */
   .apercu {
     width: min(780px, calc(100vw - 2rem));
     max-height: min(88vh, 920px);
     padding: 0;
     border: 0;
-    overflow: auto;
+    overflow: hidden auto;   /* pas de barre horizontale pendant le glissement entre deux projets */
     overscroll-behavior: contain;
     background: var(--fond);
     color: var(--encre);
@@ -401,6 +690,11 @@
   .apercu::backdrop { background: rgba(14, 17, 22, .62); animation: fondu var(--t-normal) var(--ease); }
   @keyframes entree { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   @keyframes fondu  { from { opacity: 0; } to { opacity: 1; } }
+  /* fermeture : le JS ajoute .ferme, attend la fin de l'animation, puis ferme vraiment */
+  .apercu.ferme { animation: sortie .14s var(--ease-sortie) forwards; }
+  .apercu.ferme::backdrop { animation: fondu-sortie .2s var(--ease-sortie) forwards; }
+  @keyframes sortie       { to { opacity: 0; transform: translateY(8px); } }
+  @keyframes fondu-sortie { to { opacity: 0; } }
 
   .fermer {
     position: sticky;
@@ -421,6 +715,7 @@
   .fermer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .ap-visuel {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 10;
     background: #e7e9ee;
@@ -438,14 +733,15 @@
     color: var(--doux);
   }
   .apercu h2 {
-    margin: .5rem 0 2.8rem;
-    text-align: center;
+    margin: .5rem 0 0;
     font-family: var(--serif);
     font-weight: 400;
     font-size: clamp(1.9rem, 4vw, 2.6rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
+  /* date et titre, centrés */
+  .ap-entete { margin-bottom: 2.8rem; text-align: center; }
 
   /* petits titres : « Mots clefs », « Description du projet » */
   .ap-sous-titre {
@@ -589,7 +885,7 @@
   }
   .ap-figure img {
     display: block;
-    width: var(--taille-image);
+    width: var(--taille, var(--taille-image));   /* --taille : option « taille » du projet */
     max-width: 100%;
     height: auto;
     margin: 0 auto;
@@ -608,13 +904,19 @@
   @media (min-width: 781px) {
     :root { --respiration: 2.4rem; --gouttiere: 2.5rem; }
     .entete { padding-top: clamp(3rem, 10vh, 6rem); }
-    .frise { margin-top: clamp(2rem, 5vh, 3.5rem); padding-bottom: clamp(3rem, 9vh, 6rem); }
+    .frise { margin-top: clamp(.5rem, 2vh, 1.5rem); --frise-bas: clamp(1.5rem, 4vh, 2.5rem); }
+    /* dernier projet = projet majeur : l'axe gris s'arrête sous son panneau
+       (c'est l'axe du panneau qui fait le fondu), sinon il reprendrait en dessous */
+    .frise:has(> .projet.vedette:last-child)::before {
+      bottom: calc(var(--frise-bas) + var(--respiration) - 1.5rem);
+      background: linear-gradient(to bottom, transparent, var(--filet) 4rem);
+    }
     .titre { margin-top: .75rem; }
   }
 
   /* ---------- Téléphone ---------- */
   @media (max-width: 780px) {
-    :root { --gouttiere: 1.5rem; --taille-image: 85%; }
+    :root { --gouttiere: 1.5rem; }
     .frise { padding-left: 1.25rem; padding-right: 1.25rem; }
     .frise::before { left: calc(1.25rem + 5px); }
 
@@ -646,9 +948,29 @@
     }
     .apercu[open] { animation: monte .4s var(--ease); }
     @keyframes monte { from { transform: translateY(100%); } to { transform: none; } }
+    /* et redescend à la fermeture, un peu plus vite */
+    .apercu.ferme { animation: descend .22s var(--ease-sortie) forwards; }
+    @keyframes descend { to { transform: translateY(100%); } }
 
-    .apercu h2 { margin-bottom: 2rem; }
+    .ap-entete { margin-bottom: 2rem; }
     .ap-fiche { margin-bottom: 2.25rem; padding: 1.25rem 1rem 1.4rem; }
+    .projet .cadre { inset: calc(var(--respiration) - 1.25rem) -.75rem calc(var(--respiration) - .75rem) 1.4rem; }   /* plus haut : place pour l'étiquette */
+    .cadre::before { display: none; }   /* sur téléphone l'axe est à gauche, hors du panneau */
+
+    /* Images de la description : toujours plus grandes que sur PC.
+       On garde 17 % de la largeur de départ et on comble 83 % de ce qui manque
+       jusqu'à 100 % : 70 % → 95 %, 40 % → 90 %, 100 % reste à 100 %. */
+    .ap-figure img,
+    .ap-figure.chargement::before {
+      --t: var(--taille, var(--taille-image));
+      width: calc(var(--t) + (100% - var(--t)) * .83);
+    }
+
+    .entete-intro { font-size: 1rem; }
+    .entete-role { font-size: .7rem; letter-spacing: .1em; }   /* tient sur une ligne */
+    .ap-texte p { text-align: left; }   /* justifié sur une colonne étroite, ça fait des trous */
+    .liens { margin-top: 1.75rem; gap: .45rem; }
+    .bouton { padding: 0 .85rem; font-size: .85rem; }   /* les trois boutons tiennent sur une ligne */
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -656,8 +978,10 @@
     .projet::before, .projet::after { opacity: 1; transform: none; transition: none; }
     .l-titre, .l-hard li, .l-soft, .lateral .tags li { transition: none; transform: none !important; }
     .vignette img, .titre, .vague { transition: none; }
+    .vignette.chargement::after, .ap-visuel.chargement::after, .ap-figure.chargement::before { animation: none; }
     .ap-visuel img, .ap-figure img { transition: none; }
-    .apercu[open], .apercu::backdrop { animation: none; }
+    .apercu[open], .apercu::backdrop,
+    .apercu.ferme, .apercu.ferme::backdrop { animation: none; }
   }
 </style>
 
@@ -669,13 +993,52 @@
 <body>
 
 <header class="entete">
+  <p class="entete-role">Mécatronique&nbsp;· Énergies&nbsp;· Prototypage</p>
   <h1>Marceau COTTIN</h1>
-  <p>Étudiant ingénieur passionné par la mécatronique et les énergies. J'aime concevoir et prototyper des systèmes où mécanique, électronique et logiciel travaillent ensemble.</p>
+  <p class="entete-intro">Étudiant ingénieur passionné par la mécatronique et les énergies. J’aime concevoir et prototyper des systèmes où mécanique, électronique et logiciel travaillent ensemble.</p>
+
+  <!-- Lien de contact : LinkedIn. L'e-mail et le téléphone sont dans le pied de page. -->
+  <nav class="liens" id="contact" aria-label="Contact">
+    <a class="bouton" href="https://www.linkedin.com/in/marceau-cottin/" target="_blank" rel="noopener">
+      LinkedIn
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+    </a>
+  </nav>
 </header>
 
 <main>
   <ol class="frise" id="frise" aria-label="Projets"></ol>
 </main>
+
+<footer class="pied">
+  <h2>Envie d’en parler&#8239;?</h2>
+  <div class="liens" id="contact-bas">
+    <span class="duo">
+      <a class="bouton" href="mailto:marceau.cottin@etu.ec-lyon.fr">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/><path d="M2.5 4.5 8 9l5.5-4.5"/></svg>
+        E-mail
+      </a>
+      <button class="bouton copier" type="button" aria-label="Copier l’adresse e-mail" title="Copier l’adresse">
+        <svg class="copie-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M10.75 5.25v-2a1 1 0 0 0-1-1h-6.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2"/></svg>
+        <svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
+      </button>
+    </span>
+    <span class="duo">
+      <a class="bouton" href="tel:+33626467205">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 2.25H3.75a1.5 1.5 0 0 0-1.5 1.6c.4 5.3 4.6 9.5 9.9 9.9a1.5 1.5 0 0 0 1.6-1.5v-1.75l-2.9-1.2-1.4 1.4a8 8 0 0 1-3.65-3.65l1.4-1.4z"/></svg>
+        06 26 46 72 05
+      </a>
+      <button class="bouton copier" type="button" aria-label="Copier le numéro" title="Copier le numéro" data-copie="06 26 46 72 05">
+        <svg class="copie-icone" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M10.75 5.25v-2a1 1 0 0 0-1-1h-6.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2"/></svg>
+        <svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
+      </button>
+    </span>
+  </div>
+  <p class="pied-credit">© <span id="annee">2026</span> Marceau COTTIN</p>
+</footer>
+
+<!-- annonce pour les lecteurs d'écran (« adresse copiée ») -->
+<p class="lecteur-ecran" id="annonce" aria-live="polite"></p>
 
 <dialog class="apercu" id="apercu" aria-labelledby="ap-titre" tabindex="-1">
   <button class="fermer" type="button" aria-label="Fermer">
@@ -683,8 +1046,10 @@
   </button>
   <div class="ap-visuel"><img alt=""></div>
   <div class="ap-corps">
-    <p class="ap-meta"></p>
-    <h2 id="ap-titre"></h2>
+    <header class="ap-entete">
+      <p class="ap-meta"></p>
+      <h2 id="ap-titre"></h2>
+    </header>
 
     <section class="ap-fiche" aria-label="Mots clefs et compétences">
       <h3 class="ap-sous-titre ap-tags-titre">Mots clefs</h3>
@@ -748,10 +1113,27 @@
   };
   const enLi = (textes) => textes.map((t) => el('li', null, t));
 
-  // fondu d'une image une fois chargée
+  // typographie française : apostrophe courbe, espace fine insécable
+  // avant ; : ! ? et à l'intérieur des guillemets
+  const typo = (s) => String(s)
+    .replace(/'/g, '’')
+    .replace(/«\s*/g, '«\u202f')
+    .replace(/\s*»/g, '\u202f»')
+    .replace(/[ \u00a0]+([;:!?])/g, '\u202f$1');
+
+  // Fondu d'une image une fois chargée. En attendant, son conteneur
+  // porte la classe .chargement (reflet + « Chargement… »).
   function fondu(img) {
-    if (img.complete && img.naturalWidth) img.classList.add('pret');
-    else img.addEventListener('load', () => img.classList.add('pret'), { once: true });
+    const boite = img.parentNode;
+    if (img.complete && img.naturalWidth) {
+      img.classList.add('pret');
+      boite.classList.remove('chargement');
+      return;
+    }
+    boite.classList.add('chargement');
+    const fini = () => boite.classList.remove('chargement');
+    img.addEventListener('load', () => { img.classList.add('pret'); fini(); }, { once: true });
+    img.addEventListener('error', fini, { once: true });
   }
 
   const moinsDeMouvement = matchMedia('(prefers-reduced-motion: reduce)');
@@ -781,6 +1163,13 @@
       }, { rootMargin: '0px 0px -6% 0px' })
     : null;
 
+  // l'image qui passe au milieu de l'écran retrouve ses couleurs (PC et téléphone)
+  const observateurCentre = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entrees) => {
+        entrees.forEach((e) => e.target.closest('.projet').classList.toggle('en-vue', e.isIntersecting));
+      }, { rootMargin: '-40% 0px -40% 0px' })
+    : null;
+
 
   // ---------- projet actif ----------
   // .actif allume le rond, la date et la colonne, et fait monter la vague.
@@ -790,6 +1179,7 @@
   let projetActif = null;
   let modalOuvert = false;   // aperçu ouvert : la frise ne bouge plus
   let clavier = false;       // dernière interaction au clavier ?
+  let ouvertAuClavier = false;   // l'aperçu a-t-il été ouvert avec Entrée / Espace ?
   let souris = null;         // dernière position de la souris
   let dernierScroll = 0;
   let minuteur = 0;
@@ -801,15 +1191,30 @@
   const scrollRecent = () => performance.now() - dernierScroll < 250;
   const aLeFocus = (li) => li.querySelector('.carte').matches(':focus-visible');
 
-  // la vague va du rond jusqu'au bas de l'écran
+  // la vague va du rond jusqu'au bas de l'écran, ou de la frise si elle finit avant
   let posRond = 0;         // ne change qu'au redimensionnement, on le mesure à l'activation
   let hauteurVague = -1;
 
   function mesurerRond(li) {
     posRond = parseFloat(getComputedStyle(li, '::before').top);
   }
+
+  // là où l'axe s'arrête : le bas de la frise, ou le bas du panneau si le dernier projet
+  // est un projet majeur (son axe s'arrête sous le panneau)
+  function finAxe() {
+    const dernier = frise.lastElementChild;
+    const panneau = dernier && dernier.classList.contains('vedette') && dernier.querySelector('.cadre');
+    return (panneau || frise).getBoundingClientRect().bottom;
+  }
+
+  // jusqu'où descend la vague : le bas de l'écran, ou la fin de l'axe
+  // (sinon elle dépasse sur le pied de page)
+  const basVague = () => Math.min(innerHeight, finAxe());
+
   function mesurerVague(li) {
-    const h = Math.max(0, Math.round(innerHeight - li.getBoundingClientRect().top - posRond));
+    // la vague s'éteint comme l'axe seulement si elle va jusqu'au bout de celui-ci
+    li.style.setProperty('--vague-fondu', finAxe() < innerHeight ? '6rem' : '0px');
+    const h = Math.max(0, Math.round(basVague() - li.getBoundingClientRect().top - posRond));
     if (h === hauteurVague) return;
     hauteurVague = h;
     li.style.setProperty('--vague-h', h + 'px');
@@ -824,12 +1229,87 @@
     hauteurVague = -1;
     mesurerVague(li);
     li.classList.add('actif');
+    colorerRonds(li);
   }
 
   function desactiver(li) {
     if (!projetActif || (li && li !== projetActif)) return;
+    decolorerRonds();
     projetActif.classList.remove('actif');
     projetActif = null;
+  }
+
+  // --- ronds traversés par la vague ---
+  // La vague monte du bas de l'écran jusqu'au projet actif : elle croise les ronds
+  // des projets plus anciens (plus bas dans la frise). Chacun se colore quand la vague
+  // l'atteint et se décolore quand elle redescend sous lui.
+  const COURBE_MONTEE   = [.2, .7, .2, 1];   // la même que --ease
+  const COURBE_DESCENTE = [.45, 0, .2, 1];   // la même que --ease-inout
+  let traverses = [];
+
+  // durée d'une variable CSS en ms (".35s" → 350)
+  const duree = (nom) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(nom)) * 1000;
+
+  // moment (de 0 à 1) où une courbe cubic-bezier atteint l'avancement y
+  function instant([x1, y1, x2, y2], y) {
+    const bez = (a, b, s) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+    let bas = 0, haut = 1;
+    for (let k = 0; k < 20; k++) {
+      const s = (bas + haut) / 2;
+      if (bez(y1, y2, s) < y) bas = s; else haut = s;
+    }
+    return bez(x1, x2, (bas + haut) / 2);
+  }
+
+  // les projets sous le projet actif dont le rond est touché par la vague,
+  // avec la part du chemin à faire pour l'atteindre
+  function rondsSousLaVague(li) {
+    const bas = basVague();
+    const ronds = [];
+    for (let n = li.nextElementSibling; n; n = n.nextElementSibling) {
+      const y = n.getBoundingClientRect().top + parseFloat(getComputedStyle(n, '::before').top);
+      if (y >= bas) break;
+      ronds.push({ li: n, part: Math.min(1, (bas - y) / Math.max(1, hauteurVague)) });
+    }
+    return ronds;
+  }
+
+  function colorerRonds(li) {
+    const montee = duree('--vague');
+    frise.querySelectorAll('.retrait').forEach((n) => n.classList.remove('retrait'));
+    traverses = rondsSousLaVague(li);
+    traverses.forEach(({ li: n, part }) => {
+      n.style.setProperty('--delai-rond', Math.round(instant(COURBE_MONTEE, part) * montee) + 'ms');
+      n.classList.add('traverse');
+    });
+  }
+
+  function decolorerRonds() {
+    const descente = duree('--t-lente');
+    traverses.forEach(({ li: n, part }) => {
+      n.style.setProperty('--delai-rond', Math.round(instant(COURBE_DESCENTE, 1 - part) * descente) + 'ms');
+      n.classList.replace('traverse', 'retrait');
+    });
+    traverses = [];
+  }
+
+  // pendant un scroll la vague est déjà en place : les ronds qui entrent
+  // sous elle se colorent tout de suite, ceux qui en sortent se décolorent
+  function suivreRonds() {
+    if (!projetActif) return;
+    const nouveaux = rondsSousLaVague(projetActif);
+    const restent = new Set(nouveaux.map((r) => r.li));
+    traverses.forEach(({ li: n }) => {
+      if (restent.has(n)) return;
+      n.style.setProperty('--delai-rond', '0ms');
+      n.classList.remove('traverse');
+    });
+    nouveaux.forEach(({ li: n }) => {
+      if (n.classList.contains('traverse')) return;
+      n.style.setProperty('--delai-rond', '0ms');
+      n.classList.add('traverse');
+    });
+    traverses = nouveaux;
   }
 
   // Regarde ce qu'il y a sous la souris et allume la bonne carte.
@@ -852,7 +1332,7 @@
     if (raf) return;
     raf = requestAnimationFrame(() => {
       raf = 0;
-      if (projetActif) mesurerVague(projetActif);
+      if (projetActif) { mesurerVague(projetActif); suivreRonds(); }
       suivreSouris();
     });
   }, { passive: true });
@@ -862,6 +1342,7 @@
     if (!projetActif) return;
     mesurerRond(projetActif);
     mesurerVague(projetActif);
+    suivreRonds();
   });
 
   // Vrai mouvement de souris : on allume la carte survolée, on éteint ailleurs.
@@ -904,7 +1385,15 @@
       vignette.append(img);
       fondu(img);
     }
-    bouton.append(vignette, el('span', 'titre', p.titre));
+    if (p.vedette) {
+      li.classList.add('vedette');
+      const cadre = el('span', 'cadre');
+      cadre.setAttribute('aria-hidden', 'true');
+      cadre.append(el('span', 'majeur', 'Projet majeur'));
+      li.append(cadre);
+      bouton.append(el('span', 'lecteur-ecran', 'Projet majeur : '));   // l'étiquette visible est masquée aux lecteurs d'écran
+    }
+    bouton.append(vignette, el('span', 'titre', typo(p.titre)));
 
     bouton.addEventListener('click', () => ouvrir(i));
     // la souris et le stylet allument la frise, un simple toucher non
@@ -935,11 +1424,11 @@
 
       if (hard.length) {
         const ul = el('ul', 'l-hard');
-        ul.append(...enLi(hard));
+        ul.append(...enLi(hard.map(typo)));
         groupes.append(groupe('Hard skills', ul));
       }
       if (soft.length) {
-        groupes.append(groupe('Soft skills', el('p', 'l-soft', soft.join('\u00a0· '))));
+        groupes.append(groupe('Soft skills', el('p', 'l-soft', soft.map(typo).join('\u00a0· '))));
       }
       if (tags.length) {
         const ul = el('ul', 'tags');
@@ -955,6 +1444,7 @@
     boutons[i] = bouton;
     if (observateur) observateur.observe(li);
     else li.classList.add('vu');
+    if (observateurCentre) observateurCentre.observe(vignette);
     return li;
   }
 
@@ -965,7 +1455,7 @@
       .sort((a, b) => sens * (horodate(a.date) - horodate(b.date)));
 
     if (!liste.length) {
-      frise.replaceChildren(el('li', 'vide', 'Aucun projet trouvé dans le dossier « projects ».'));
+      frise.replaceChildren(el('li', 'vide', 'Aucun projet trouvé dans le dossier «\u202fprojects\u202f».'));
       return;
     }
     boutons = [];
@@ -1004,32 +1494,39 @@
       plus.setAttribute('aria-label', `${caches.length} mots clefs de plus : ${caches.join(', ')}`);
     });
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusterTags);
+  // les polices arrivent après coup : on recalcule quand elles sont là
+  if (document.fonts) {
+    document.fonts.ready.then(ajusterTags);
+    document.fonts.addEventListener('loadingdone', ajusterTags);
+  }
 
 
   // ---------- aperçu détaillé ----------
 
-  // un morceau de description : du texte, ou { image, legende }
+  // un morceau de description : du texte, ou { image, legende, taille }
   function bloc(b) {
-    if (typeof b === 'string') return b.trim() ? el('p', null, b.trim()) : null;
+    if (typeof b === 'string') return b.trim() ? el('p', null, typo(b.trim())) : null;
     if (!b || !b.image) return null;
 
     const fig = el('figure', 'ap-figure');
     const img = new Image();
     img.src = b.image;
     img.alt = b.legende || '';
-    img.loading = 'lazy';
     img.decoding = 'async';
     img.onerror = () => fig.remove();
+    // taille : 60 → 60 % de la largeur, ou une valeur CSS ("320px")
+    // (posée sur la figure, pour que l'emplacement de chargement ait la même largeur)
+    if (b.taille != null) fig.style.setProperty('--taille', typeof b.taille === 'number' ? b.taille + '%' : b.taille);
     fig.append(img);
     fondu(img);
-    if (b.legende) fig.append(el('figcaption', null, b.legende));
+    if (b.legende) fig.append(el('figcaption', null, typo(b.legende)));
     return fig;
   }
 
   function remplir(p) {
-    ap.titre.textContent = p.titre;
-    ap.meta.textContent = [p.date && formater(p.date), p.contexte].filter(Boolean).join(' · ');
+    ap.titre.textContent = typo(p.titre);
+    ap.meta.textContent = [p.date && formater(p.date), p.contexte && typo(p.contexte)]
+      .filter(Boolean).join(' · ');
     ap.meta.hidden = !ap.meta.textContent;
 
     // l'encadré : mots clefs, puis hard et soft skills
@@ -1039,8 +1536,8 @@
     ap.tags.replaceChildren(...enLi(tags));
     ap.tags.hidden = ap.tagsTitre.hidden = !tags.length;
 
-    ap.hard.replaceChildren(...enLi(hard));
-    ap.soft.replaceChildren(...enLi(soft));
+    ap.hard.replaceChildren(...enLi(hard.map(typo)));
+    ap.soft.replaceChildren(...enLi(soft.map(typo)));
     ap.hardBloc.hidden = !hard.length;
     ap.softBloc.hidden = !soft.length;
     ap.comp.hidden = !hard.length && !soft.length;
@@ -1063,14 +1560,16 @@
   }
 
   // le contenu de l'aperçu arrive en fondu
-  function animerContenu(changement) {
+  function animerContenu(changement, sens = 1) {
     if (moinsDeMouvement.matches) return;
 
     if (changement) {
-      // on passe d'un projet à l'autre avec les flèches : fondu rapide
-      [ap.visuel, ap.corps].forEach((n) => {
-        n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
-      });
+      // flèches : le nouveau projet arrive du côté de la flèche pressée
+      const depart = `translateX(${sens * 28}px)`;
+      return [ap.visuel, ap.corps].map((n) => n.animate(
+        [{ opacity: 0, transform: depart }, { opacity: 1, transform: 'none' }],
+        { duration: 260, easing: 'cubic-bezier(.2, .7, .2, 1)' }
+      ));
     } else {
       // ouverture : le texte arrive juste après le fond sombre
       ap.corps.animate(
@@ -1080,23 +1579,73 @@
     }
   }
 
-  function ouvrir(i) {
+  function ouvrir(i, sens) {
     const changement = apercu.open;   // déjà ouvert = navigation aux flèches
     courant = i;
     remplir(liste[i]);
     modalOuvert = true;
     desactiver();   // la vague redescend derrière le fond sombre
     if (!apercu.open) {
+      ouvertAuClavier = clavier;
+      // À la fermeture, le navigateur rend le focus à l'élément qui l'avait à l'ouverture
+      // (la carte cliquée) et son cadre de focus clignotait. On retire ce focus ici :
+      // c'est l'événement close qui décide où remettre le focus.
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       apercu.showModal();
       document.documentElement.classList.add('fige');
     }
     apercu.scrollTop = 0;
     apercu.focus({ preventScroll: true });
-    animerContenu(changement);
+    animerContenu(changement, sens);
+  }
+
+  // Passage au projet suivant/précédent : l'aperçu glisse et s'efface du côté opposé,
+  // on change le contenu, puis le nouveau projet arrive en glissant.
+  let enNavigation = false;
+  async function naviguer(sens) {
+    const cible = courant + sens;
+    if (enNavigation || cible < 0 || cible >= liste.length) return;
+    if (moinsDeMouvement.matches) { ouvrir(cible, sens); return; }
+
+    enNavigation = true;
+    const sorties = [ap.visuel, ap.corps].map((n) => n.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-sens * 28}px)` }],
+      { duration: 140, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }
+    ));
+    // fin de l'animation de sortie, avec un délai de secours si elle ne se termine jamais
+    await Promise.race([
+      Promise.all(sorties.map((a) => a.finished.catch(() => {}))),
+      new Promise((fin) => setTimeout(fin, 300)),
+    ]);
+    // l'aperçu a pu être fermé entre-temps (Échap)
+    if (apercu.open && !finFermeture) ouvrir(cible, sens);
+    sorties.forEach((a) => a.cancel());   // dans la même image que l'entrée : pas de clignotement
+    enNavigation = false;
   }
 
   ap.image.onerror = () => { ap.visuel.hidden = true; };
-  apercu.querySelector('.fermer').addEventListener('click', () => apercu.close());
+
+  // Fermeture animée : on joue l'animation de sortie (.ferme), puis on ferme le <dialog>.
+  let finFermeture = null;
+  let secoursFermeture = 0;
+  function fermer() {
+    if (!apercu.open || finFermeture) return;
+    if (moinsDeMouvement.matches) { apercu.close(); return; }
+
+    finFermeture = (e) => {
+      // l'animation du fond sombre (::backdrop) finit aussi ici : on attend celle de l'aperçu
+      if (e && e.pseudoElement) return;
+      apercu.close();
+    };
+    apercu.addEventListener('animationend', finFermeture);
+    secoursFermeture = setTimeout(finFermeture, 600);   // au cas où animationend n'arrive jamais
+    apercu.classList.add('ferme');
+  }
+
+  apercu.querySelector('.fermer').addEventListener('click', fermer);
+  // Échap : on bloque la fermeture immédiate du navigateur pour jouer l'animation.
+  // (si le navigateur ferme quand même, l'événement close remet tout en ordre)
+  apercu.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
 
   // Clic sur le fond sombre = fermer. Le clic doit aussi avoir commencé dehors :
   // une sélection de texte relâchée hors de l'aperçu le fermait par erreur.
@@ -1107,17 +1656,25 @@
   let clicDehors = false;
   apercu.addEventListener('pointerdown', (e) => { clicDehors = horsApercu(e); });
   apercu.addEventListener('click', (e) => {
-    if (clicDehors && horsApercu(e)) apercu.close();
+    if (clicDehors && horsApercu(e)) fermer();
     clicDehors = false;
   });
 
   apercu.addEventListener('close', () => {
+    apercu.classList.remove('ferme');
+    apercu.removeEventListener('animationend', finFermeture);
+    clearTimeout(secoursFermeture);
+    finFermeture = null;
+
     document.documentElement.classList.remove('fige');
     const b = boutons[courant];
     if (b) {
-      b.focus({ preventScroll: true });   // modalOuvert est encore vrai : ce focus n'allume rien
+      // on ne rend le focus à la carte que si l'aperçu a été ouvert au clavier :
+      // fermer avec Échap après un clic ne doit pas afficher le cadre de focus
+      if (ouvertAuClavier) b.focus({ preventScroll: true });   // modalOuvert est encore vrai : ce focus n'allume rien
+      // le navigateur, lui, rend déjà le focus à la carte cliquée en fermant le <dialog> : on l'enlève
+      else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
       b.scrollIntoView({ block: 'nearest' });
-      if (!clavier) b.blur();             // à la souris, pas de cadre de focus sur la carte
     }
     modalOuvert = false;
 
@@ -1127,9 +1684,42 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (!apercu.open) return;
-    if (e.key === 'ArrowRight' && courant < liste.length - 1) ouvrir(courant + 1);
-    if (e.key === 'ArrowLeft'  && courant > 0)                ouvrir(courant - 1);
+    if (!apercu.open || finFermeture) return;   // pas de changement de projet pendant la fermeture
+    if (e.key === 'ArrowRight') naviguer(1);
+    if (e.key === 'ArrowLeft')  naviguer(-1);
+  });
+
+
+  // ---------- contact ----------
+
+  document.getElementById('annee').textContent = new Date().getFullYear();
+
+  // boutons « copier » à côté de l'e-mail et du téléphone (pied de page) :
+  // pratique quand on n'a pas de logiciel de messagerie, ou sur ordinateur
+  const annonce = document.getElementById('annonce');
+  document.querySelectorAll('.copier').forEach((bouton) => {
+    const lien = bouton.previousElementSibling;
+    const valeur = bouton.dataset.copie || decodeURIComponent(lien.getAttribute('href').replace(/^mailto:/, '').split('?')[0]);
+    const libelle = bouton.getAttribute('aria-label');
+    lien.title = valeur;
+    let minuteurCopie = 0;
+
+    bouton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(valeur);
+      } catch {
+        return;   // presse-papiers inaccessible : le lien reste disponible
+      }
+      bouton.classList.add('copie');
+      bouton.setAttribute('aria-label', 'Copié');
+      annonce.textContent = `Copié : ${valeur}`;
+      clearTimeout(minuteurCopie);
+      minuteurCopie = setTimeout(() => {
+        bouton.classList.remove('copie');
+        bouton.setAttribute('aria-label', libelle);
+        annonce.textContent = '';
+      }, 1800);
+    });
   });
 
 

@@ -2,6 +2,7 @@ ajouterProjet({
   titre: "Accouplement magnétique",
   date: "2025-07",
   contexte: "Projet académique",
+  vedette: false,
   image: "images/Accouplement/photo_assemblee.jpg",
   tags: ["Impression 3D", "Découpe laser", "Fusion 360", "QuickField", "C/C++ (Arduino)", "Python"],
   enseignements: {

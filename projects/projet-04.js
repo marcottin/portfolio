@@ -2,6 +2,7 @@ ajouterProjet({
   titre: "Traqueur de production solaire",
   date: "2026-08",
   contexte: "Projet personnel",
+  vedette: true,
   image: "images/Traqueur/affichage_energie.gif",
   tags: ["ESP32", "C/C++", "API", "IoT", "Impression 3D"],
   enseignements: {

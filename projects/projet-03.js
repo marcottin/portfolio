@@ -2,6 +2,7 @@ ajouterProjet({
   titre: "Jeu de Puissance 4",
   date: "2026-03",
   contexte: "Projet personnel",
+  vedette: false,
   image: "images/Puissance_4/partie.gif",
   tags: ["Python", "Minimax", "Élagage alpha-bêta", "Heuristique", "Tkinter"],
   enseignements: {

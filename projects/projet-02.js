@@ -2,6 +2,7 @@ ajouterProjet({
   titre: "Jeu du Sudoku",
   date: "2025-12",
   contexte: "Projet personnel",
+  vedette: false,
   image: "images/Sudoku/partie.png",
   tags: ["Python", "Tkinter"],
   enseignements: {
