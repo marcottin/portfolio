@@ -34,7 +34,7 @@
     --mono:  "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
     --gouttiere: 3rem;        /* espace entre l'axe et les cartes */
-    --respiration: 2.25rem;   /* espace au-dessus et en dessous de chaque projet */
+    --respiration: 3.5rem;    /* espace au-dessus et en dessous de chaque projet */
     --grille-fine:  rgba(43, 110, 85, .045);
     --grille-nette: rgba(43, 110, 85, .09);
     --maille: 24px;
@@ -140,7 +140,7 @@
     font-size: 1.0625rem;
   }
 
-  /* boutons de contact (LinkedIn en haut ; e-mail et téléphone en bas) */
+  /* boutons de contact (dans le pied de page) */
   .liens {
     display: flex;
     flex-wrap: wrap;
@@ -903,9 +903,9 @@
 
   /* ---------- PC : un peu plus compact ---------- */
   @media (min-width: 781px) {
-    :root { --respiration: 2.4rem; --gouttiere: 2.5rem; }
+    :root { --respiration: 2.8rem; --gouttiere: 2.5rem; }
     .entete { padding-top: clamp(3rem, 10vh, 6rem); }
-    .frise { margin-top: clamp(.5rem, 2vh, 1.5rem); --frise-bas: clamp(1.5rem, 4vh, 2.5rem); }
+    .frise { margin-top: clamp(3rem, 2vh, 1.5rem); --frise-bas: clamp(1.5rem, 4vh, 2.5rem); }
     /* dernier projet = projet majeur : l'axe gris s'arrête sous son panneau
        (c'est l'axe du panneau qui fait le fondu), sinon il reprendrait en dessous */
     .frise:has(> .projet.vedette:last-child)::before {
@@ -967,6 +967,7 @@
       width: calc(var(--t) + (100% - var(--t)) * .83);
     }
 
+    .entete { padding-top: clamp(1.5rem, 5vh, 2.5rem); }
     .entete { padding-top: clamp(1.5rem, 5vh, 2.5rem); }   /* moins d'espace au-dessus sur téléphone */
     .entete-intro { font-size: 1rem; }
     .entete-role { font-size: .7rem; letter-spacing: .1em; }   /* tient sur une ligne */
@@ -998,14 +999,6 @@
   <p class="entete-role">Mécatronique&nbsp;· Énergies&nbsp;· Prototypage</p>
   <h1>Marceau COTTIN</h1>
   <p class="entete-intro">Étudiant ingénieur passionné par la mécatronique et les énergies. J’aime concevoir et prototyper des systèmes où mécanique, électronique et logiciel travaillent ensemble.</p>
-
-  <!-- Lien de contact : LinkedIn. L'e-mail et le téléphone sont dans le pied de page. -->
-  <nav class="liens" id="contact" aria-label="Contact">
-    <a class="bouton" href="https://www.linkedin.com/in/marceau-cottin/" target="_blank" rel="noopener">
-      LinkedIn
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
-    </a>
-  </nav>
 </header>
 
 <main>
@@ -1035,6 +1028,10 @@
         <svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>
       </button>
     </span>
+    <a class="bouton" href="https://www.linkedin.com/in/marceau-cottin/" target="_blank" rel="noopener">
+      LinkedIn
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l6-6M6 5h5v5"/></svg>
+    </a>
   </div>
   <p class="pied-credit">© <span id="annee">2026</span> Marceau COTTIN</p>
 </footer>
